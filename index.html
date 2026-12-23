@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Accueil (Tableau de bord)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-600: #0a2540;
+    --brand-700: #081f36;
+    --brand-500: #3d6088;
+    --brand-300: #8aa3c0;
+    --brand-200: #b8c9db;
+    --brand-100: #dce4ed;
+    --brand-50: #f0f3f7;
+    --red: #d62828;
+    --cream: #faf8f4;
+    --card: #ffffff;
+    --line: #e2ddd4;
+    --line-soft: #ebe6de;
+    --ink: #18181b;
+    --ink-2: #3d4f63;
+    --muted: #6b7280;
+    --shadow-card: 0 1px 2px rgb(10 37 64 / 0.05), 0 6px 20px rgb(10 37 64 / 0.06);
+    --shadow-panel: 0 2px 8px rgb(10 37 64 / 0.08);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; }
+
+  /* ---------- Barre d'application ---------- */
+  .appbar {
+    height: 54px; background: var(--card); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+  }
+  .appbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo { display: inline-flex; align-items: center; gap: 8px; color: var(--brand-600); font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .logo-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--brand-600); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; gap: 2px; }
+  .logo-mark i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
+  .sep { width: 1px; height: 22px; background: var(--line); }
+  .crumb { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+  .appbar-right { display: flex; align-items: center; gap: 12px; }
+  .tenant { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .tenant-initial { width: 24px; height: 24px; border-radius: 50%; background: var(--brand-50); border: 1px solid var(--brand-200); color: var(--brand-600); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #e7e3db; color: #57534e; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+
+  main { max-width: 1160px; margin: 0 auto; padding: 26px 24px 64px; }
+
+  /* ---------- Bandeau titre + indicateurs ---------- */
+  .hero {
+    position: relative; overflow: hidden; border-radius: var(--radius); color: #fff;
+    background:
+      radial-gradient(560px 260px at 88% -20%, rgba(124, 58, 237, 0.28), transparent 70%),
+      radial-gradient(420px 240px at 104% 120%, rgba(214, 40, 40, 0.20), transparent 70%),
+      linear-gradient(135deg, #0a2540 0%, #0f3a63 100%);
+    box-shadow: 0 10px 30px rgb(10 37 64 / 0.22), 0 1px 2px rgb(10 37 64 / 0.15);
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 38px 38px;
+    mask-image: linear-gradient(90deg, transparent 20%, #000 100%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: ""; position: absolute; width: 520px; height: 520px; right: -200px; top: -290px;
+    border-radius: 50%; border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 0 0 52px rgba(255,255,255,.035), 0 0 0 104px rgba(255,255,255,.025);
+    pointer-events: none;
+  }
+  .hero-top { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 28px 32px 22px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a9c0d9; }
+  .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 0 3px rgba(124,58,237,.28); }
+  .hero h1 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 46px; line-height: 1.02; letter-spacing: -0.01em; margin-top: 6px; color: #fff; }
+  .hero-desc { margin-top: 8px; font-size: 14.5px; color: #c5d5e6; max-width: 620px; }
+  .hero-desc b { color: #fff; font-weight: 600; }
+  .hero-cta {
+    flex: none; display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: 10px;
+    background: #fff; color: var(--brand-600); font-size: 13px; font-weight: 700;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+    transition: transform .15s ease, box-shadow .15s ease;
+    white-space: nowrap;
+  }
+  .hero-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgb(0 0 0 / 0.22); }
+  .hero-cta svg { width: 15px; height: 15px; }
+
+  .kpis {
+    position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid rgba(255,255,255,.12); background: rgba(4, 17, 29, 0.22);
+  }
+  .kpi { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 16px 24px 17px; transition: background .15s ease; }
+  .kpi + .kpi { border-left: 1px solid rgba(255,255,255,.10); }
+  .kpi:hover { background: rgba(255,255,255,.06); }
+  .kpi-label { display: inline-flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: #9db3cc; }
+  .kdot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .kdot.info { background: #7fa6cc; }
+  .kdot.ok { background: #34d399; }
+  .kdot.danger { background: #f87171; }
+  .kdot.warn { background: #fbbf24; }
+  .kdot.violet { background: #a78bfa; }
+  .kpi-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .kpi-value { font-size: 31px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #fff; }
+  .kpi-arrow { width: 15px; height: 15px; color: #c5d5e6; opacity: 0; transform: translate(-3px, 3px); transition: all .15s ease; align-self: center; }
+  .kpi:hover .kpi-arrow { opacity: 1; transform: none; }
+  .kpi-sub { font-size: 12px; color: #8aa3c0; }
+  .kpi-sub.danger { color: #fca5a5; }
+
+  /* ---------- En-tête de section ---------- */
+  .group { margin-top: 26px; }
+  .group[hidden] { display: none !important; }
+  .group-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 0 2px; }
+  .group-title { display: flex; align-items: center; gap: 10px; }
+  .group-bar { width: 3px; height: 18px; border-radius: 99px; background: var(--brand-600); flex: none; }
+  .group-head h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 24px; font-weight: 700; color: var(--brand-600); line-height: 1; letter-spacing: -0.005em; }
+  .group-sub { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+  .group-count { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; white-space: nowrap; margin-left: 2px; }
+
+  /* ---------- Panneaux de travail ---------- */
+  .work-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr); gap: 16px; align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .work-grid[data-right="0"] { grid-template-columns: 1fr; }
+  .work-grid[data-right="0"] .stack { display: none; }
+  .work-grid[data-left="0"] { grid-template-columns: 1fr; }
+  .work-grid[data-left="0"] .stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-card); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .panel[hidden] { display: none !important; }
+  .panel.collapsed .panel-head { border-bottom: 0; padding-bottom: 15px; }
+  .panel.collapsed .filters,
+  .panel.collapsed .task-list,
+  .panel.collapsed .quick-add,
+  .panel.collapsed .contrib-list,
+  .panel.collapsed .demande-list,
+  .panel.collapsed .panel-foot { display: none; }
+  .panel-head { display: flex; align-items: center; gap: 10px; padding: 15px 18px 13px; border-bottom: 1px solid var(--line-soft); }
+  .panel-icon {
+    width: 32px; height: 32px; border-radius: 9px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--brand-50); color: var(--brand-600);
+    box-shadow: inset 0 0 0 1px rgba(10,37,64,.08);
+  }
+  .panel-icon svg { width: 16px; height: 16px; }
+  .panel-head h3 { flex: 1; min-width: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 23px; font-weight: 700; line-height: 1.05; color: var(--brand-600); }
+  .pill-count { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 99px; background: var(--brand-50); border: 1px solid var(--brand-100); color: var(--brand-600); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .see-all { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--brand-500); white-space: nowrap; }
+  .see-all:hover { color: var(--brand-600); }
+  .see-all svg { width: 13px; height: 13px; }
+
+  /* Filtres tâches */
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 18px 4px; }
+  .filter {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink-2); font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .filter b { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
+  .filter:hover { border-color: var(--brand-300); }
+  .filter.active { background: var(--brand-600); border-color: var(--brand-600); color: #fff; }
+  .filter.active b { color: #fff; }
+  .filter.danger:not(.active) b { color: #b91c1c; }
+
+  .task-list { padding: 6px 8px 8px; flex: 1; }
+  .task {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    transition: background .15s ease;
+  }
+  .task + .task { margin-top: 2px; }
+  .task:hover { background: var(--brand-50); }
+  .task-check {
+    width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid #c7d0db; background: #fff;
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    cursor: pointer; padding: 0; color: transparent; transition: all .15s ease;
+  }
+  .task-check svg { width: 12px; height: 12px; }
+  .task-check:hover { border-color: var(--brand-500); }
+  .task.done .task-check { background: #059669; border-color: #059669; color: #fff; }
+  .task-main { min-width: 0; }
+  .task-title { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+  .task.done .task-title { color: var(--muted); text-decoration: line-through; }
+  .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; color: var(--muted); }
+  .task-meta .sepdot { width: 3px; height: 3px; border-radius: 50%; background: #c2c9d2; flex: none; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.45;
+    background: #f3f1ec; color: var(--ink-2); box-shadow: inset 0 0 0 1px rgba(10,37,64,.06);
+    white-space: nowrap;
+  }
+  .tag i { width: 5px; height: 5px; border-radius: 50%; background: #9aa7b6; flex: none; }
+  .tag.warn { background: #fff6e5; color: #92400e; } .tag.warn i { background: #e08a0b; }
+  .tag.danger { background: #fff0f0; color: #9f1239; } .tag.danger i { background: #e11d48; }
+  .tag.violet { background: #f1ebfd; color: #5b21b6; } .tag.violet i { background: #7c3aed; }
+  .tag.sky { background: #e6f4fc; color: #0369a1; } .tag.sky i { background: #0284c7; }
+  .tag.emerald { background: #e7f6f0; color: #047857; } .tag.emerald i { background: #059669; }
+  .task-due { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .task-due svg { width: 13px; height: 13px; }
+  .task-due.danger { color: #b91c1c; }
+  .task-due.warn { color: #b45309; }
+
+  .quick-add {
+    display: flex; align-items: center; gap: 9px; margin: 0 14px 12px;
+    padding: 9px 12px; border: 1px dashed #cfd6df; border-radius: 10px;
+    background: #fcfbf9; color: var(--muted); font-size: 12.5px; font-weight: 500;
+    cursor: text; transition: all .15s ease;
+  }
+  .quick-add:hover { border-color: var(--brand-300); background: #fff; color: var(--ink-2); }
+  .quick-add svg { width: 14px; height: 14px; flex: none; color: var(--brand-500); }
+  .quick-add kbd { margin-left: auto; font-family: inherit; font-size: 10.5px; font-weight: 600; color: var(--muted); background: var(--brand-50); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; }
+
+  .panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px 12px; border-top: 1px solid var(--line-soft); font-size: 12px; color: var(--muted); margin-top: auto; }
+  .panel-foot a { color: var(--brand-500); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .panel-foot a:hover { color: var(--brand-600); }
+  .panel-foot a svg { width: 13px; height: 13px; }
+
+  /* Contributions */
+  .contrib-list { padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .contrib {
+    display: block; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line-soft);
+    background: #fcfbf9; transition: all .15s ease;
+  }
+  .contrib:hover { border-color: var(--brand-300); background: #fff; box-shadow: var(--shadow-card); }
+  .contrib-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .contrib-title { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+  .contrib-title small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .contrib-arrow { color: #9aa7b6; flex: none; margin-top: 1px; }
+  .contrib-arrow svg { width: 15px; height: 15px; }
+  .contrib:hover .contrib-arrow { color: var(--brand-600); }
+  .bar { height: 6px; border-radius: 99px; background: #ece7de; overflow: hidden; margin-top: 10px; }
+  .bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+  .contrib-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; font-size: 11.5px; color: var(--muted); }
+  .contrib-bottom b { color: var(--ink-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .contrib-due { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .contrib-due svg { width: 12px; height: 12px; }
+  .contrib-due.warn { color: #b45309; font-weight: 600; }
+
+  /* Demandes mini-liste */
+  .demande-list { padding: 6px 8px 8px; flex: 1; }
+  .demande-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px;
+    transition: background .15s ease;
+  }
+  .demande-row + .demande-row { margin-top: 2px; }
+  .demande-row:hover { background: var(--brand-50); }
+  .demande-ref { font-size: 11px; font-weight: 700; color: var(--brand-500); font-variant-numeric: tabular-nums; flex: none; width: 28px; }
+  .demande-main { flex: 1; min-width: 0; }
+  .demande-title { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .demande-meta { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .demande-row .tag { flex: none; }
+  .demande-arrow { color: #9aa7b6; flex: none; display: inline-flex; }
+  .demande-arrow svg { width: 14px; height: 14px; }
+  .demande-row:hover .demande-arrow { color: var(--brand-600); }
+
+  /* ---------- Démo des droits ---------- */
+  .rights-demo {
+    display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--line); border-radius: 99px;
+    padding: 4px 6px 4px 12px; box-shadow: 0 1px 2px rgb(10 37 64 / 0.04);
+  }
+  .rights-demo > span { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .switch { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); transition: all .15s ease; user-select: none; }
+  .switch input { position: absolute; opacity: 0; pointer-events: none; }
+  .switch .knob { width: 24px; height: 14px; border-radius: 99px; background: #d7dde5; position: relative; transition: background .15s ease; flex: none; }
+  .switch .knob::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform .15s ease; }
+  .switch input:checked + .knob { background: var(--brand-600); }
+  .switch input:checked + .knob::after { transform: translateX(10px); }
+  .switch input:checked ~ .sw-label { color: var(--brand-600); }
+  .switch:has(input:focus-visible) { outline: 2px solid var(--brand-300); outline-offset: 1px; }
+
+  /* ---------- Outils : personnalisation + démo des droits ---------- */
+  .tools { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .btn-customize {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--card);
+    font-size: 12.5px; font-weight: 600; color: var(--brand-600); cursor: pointer;
+    box-shadow: 0 1px 2px rgb(10 37 64 / 0.04); transition: all .15s ease; white-space: nowrap;
+  }
+  .btn-customize svg { width: 15px; height: 15px; }
+  .btn-customize:hover, .btn-customize[aria-expanded="true"] { border-color: var(--brand-300); background: var(--brand-50); }
+
+  .customize-panel {
+    position: fixed; right: 24px; top: 62px; width: 340px; max-width: calc(100vw - 32px);
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 20px 48px rgb(10 37 64 / 0.20), 0 2px 6px rgb(10 37 64 / 0.08);
+    padding: 15px 15px 13px; z-index: 30;
+    max-height: min(640px, calc(100vh - 100px)); overflow-y: auto;
+  }
+  .customize-panel[hidden] { display: none; }
+  .cp-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 22px; font-weight: 700; color: var(--brand-600); line-height: 1.05; }
+  .cp-sub { margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+  .cp-group { margin-top: 12px; font-size: 9.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #8f99a6; }
+  .pref-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .pref-row {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+    border: 1px solid var(--line-soft); border-radius: 10px; cursor: pointer;
+    transition: all .15s ease; user-select: none;
+  }
+  .pref-row:hover { border-color: var(--brand-300); background: #fcfbf9; }
+  .pref-row input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--brand-600); cursor: pointer; }
+  .pref-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .pref-name { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+  .pref-name small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+  .pref-count { flex: none; font-size: 11.5px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .pref-count.empty { color: #9f1239; font-weight: 600; font-size: 10.5px; }
+  .cp-rule { display: flex; align-items: flex-start; gap: 6px; margin-top: 10px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+  .cp-rule svg { width: 13px; height: 13px; flex: none; margin-top: 1px; color: #9aa3ae; }
+  .cp-demo { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+  .cp-demo-label { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8f99a6; margin-bottom: 6px; }
+  .empty-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .empty-chip {
+    border: 1px solid var(--line); background: #fff; border-radius: 999px;
+    padding: 3px 10px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer;
+    transition: all .15s ease;
+  }
+  .empty-chip:hover { border-color: var(--brand-300); color: var(--ink-2); }
+  .empty-chip.on { background: #fff0f0; border-color: #f3a2b3; color: #9f1239; }
+  .cp-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--line-soft); }
+  .cp-reset { background: none; border: 0; padding: 0; font-size: 12px; font-weight: 600; color: var(--brand-500); cursor: pointer; }
+  .cp-reset:hover { color: var(--brand-600); text-decoration: underline; }
+  .cp-done { background: var(--brand-600); color: #fff; border: 0; border-radius: 8px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .cp-done:hover { background: var(--brand-700); }
+
+  /* ---------- Cartes d'espaces ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; align-items: stretch; }
+  .space.collapsed { align-self: start; }
+  .space {
+    position: relative; display: flex; flex-direction: column;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: var(--shadow-card); overflow: hidden;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .space:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: 0 14px 36px rgb(10 37 64 / 0.13), 0 2px 4px rgb(10 37 64 / 0.06); }
+  .space[hidden] { display: none !important; }
+  .space::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; z-index: 2;
+    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent));
+  }
+  .space-hero {
+    position: relative; overflow: hidden;
+    padding: 18px 20px 16px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, #fff) 0%, color-mix(in srgb, var(--accent) 2%, #fff) 72%);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .space-hero::after {
+    content: ""; position: absolute; width: 190px; height: 190px; right: -78px; top: -96px;
+    border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
+    box-shadow: 0 0 0 30px color-mix(in srgb, var(--accent) 5%, transparent), 0 0 0 60px color-mix(in srgb, var(--accent) 3%, transparent);
+    pointer-events: none;
+  }
+  .space-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
+  .space-icon {
+    width: 38px; height: 38px; border-radius: 10px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #fff; color: var(--accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent), 0 2px 6px rgb(10 37 64 / 0.06);
+  }
+  .space-icon svg { width: 19px; height: 19px; }
+  .space-head h3 { flex: 1; min-width: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 26px; font-weight: 700; line-height: 1; color: var(--brand-600); }
+  .space-head h3 a { transition: color .15s ease; }
+  .space-head h3 a:hover { color: var(--accent); }
+  .access-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f3f1ec; color: var(--muted); box-shadow: inset 0 0 0 1px rgba(10,37,64,.06); white-space: nowrap; }
+  .access-pill i { width: 5px; height: 5px; border-radius: 50%; background: #9aa7b6; }
+  .access-pill.write { background: #e7f6f0; color: #047857; } .access-pill.write i { background: #059669; }
+  .go {
+    width: 28px; height: 28px; border-radius: 50%; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--muted); transition: all .18s ease;
+  }
+  .go svg { width: 16px; height: 16px; }
+  .space:hover .go { background: var(--brand-600); color: #fff; transform: translateX(2px); }
+  .collapse-btn {
+    width: 26px; height: 26px; border-radius: 8px; border: 0; padding: 0; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; color: var(--muted); cursor: pointer; transition: all .15s ease;
+  }
+  .collapse-btn svg { width: 15px; height: 15px; transition: transform .2s ease; }
+  .collapse-btn:hover { background: color-mix(in srgb, var(--accent, var(--brand-600)) 10%, #fff); color: var(--accent, var(--brand-600)); }
+  .space.collapsed .collapse-btn svg { transform: rotate(180deg); }
+  .collapsed-summary { display: none; flex: none; font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .space.collapsed .collapsed-summary, .panel.collapsed .collapsed-summary { display: inline; }
+  .space.collapsed .space-tagline,
+  .space.collapsed .space-figures,
+  .space.collapsed .space-viz,
+  .space.collapsed .sub-links,
+  .space.collapsed .space-cta { display: none; }
+  .space.collapsed .space-hero { padding: 15px 18px; border-bottom: 0; }
+  .space.collapsed .space-hero::after { display: none; }
+  .space-tagline { position: relative; z-index: 1; margin-top: 10px; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+  .space-figures { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 14px; }
+  .space-count { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .space-unit { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .badge-soft {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+    font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .badge-soft.danger { background: #fff0f0; color: #9f1239; box-shadow: inset 0 0 0 1px rgba(214,40,40,.16); }
+  .badge-soft i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .ring {
+    --p: 0;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: conic-gradient(var(--accent) calc(var(--p) * 1%), color-mix(in srgb, var(--accent) 14%, #fff) 0);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ring span { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .ring-cap { font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #8f99a6; }
+
+  /* Aperçu propre à chaque espace */
+  .space-viz { padding: 14px 18px 2px; }
+  .mini-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 9.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #8f99a6; }
+  .mini-label span { font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .dist-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: #ece7de; gap: 2px; }
+  .dist-bar i { display: block; height: 100%; border-radius: 99px; }
+  .dist-legend { display: flex; flex-wrap: wrap; gap: 3px 11px; margin-top: 7px; font-size: 10.5px; color: var(--muted); }
+  .dist-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .dist-legend em { width: 7px; height: 7px; border-radius: 2px; display: inline-block; font-style: normal; flex: none; }
+  .dist-legend b { color: var(--ink-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .pipe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #f8f6f2; border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; }
+  .pipe-step { padding: 9px 10px 10px; }
+  .pipe-step + .pipe-step { border-left: 1px solid var(--line-soft); }
+  .pipe-lbl { display: flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .pipe-lbl i { width: 5px; height: 5px; border-radius: 50%; flex: none; background: var(--c, #9aa7b6); }
+  .pipe-step b { display: block; margin-top: 4px; font-size: 21px; font-weight: 700; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pipe-step small { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+  /* Sous-accès */
+  .sub-links { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px 10px; }
+  .sub-link { display: flex; align-items: center; gap: 10px; padding: 9px; border-radius: 10px; transition: background .15s ease; }
+  .sub-link:hover { background: var(--brand-50); }
+  .sub-ic {
+    width: 30px; height: 30px; border-radius: 8px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--tint, var(--brand-50)); color: var(--accent, var(--brand-600));
+  }
+  .sub-ic svg { width: 15px; height: 15px; }
+  .sub-main { flex: 1; min-width: 0; }
+  .sub-main b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+  .sub-main small { display: block; margin-top: 1px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub-count { flex: none; font-size: 12.5px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .sub-chev { flex: none; display: inline-flex; color: #9aa7b6; }
+  .sub-chev svg { width: 14px; height: 14px; transition: transform .15s ease; }
+  .sub-link:hover .sub-chev { color: var(--accent); }
+  .sub-link:hover .sub-chev svg { transform: translateX(2px); }
+
+  .space-cta {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: auto; padding: 12px 20px 13px; border-top: 1px solid var(--line-soft);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 5%, #fff), #fff);
+    font-size: 12.5px; font-weight: 700; color: var(--accent);
+  }
+  .space-cta span { display: inline-flex; align-items: center; gap: 5px; }
+  .space-cta svg { width: 14px; height: 14px; transition: transform .15s ease; }
+  .space:hover .space-cta svg { transform: translateX(3px); }
+  .space-cta small { font-size: 11px; font-weight: 600; color: var(--muted); }
+
+  /* Un seul espace visible : la carte occupe toute la largeur et passe en deux colonnes */
+  .grid[data-visible="1"] .space:not(.collapsed) {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-rows: auto 1fr auto;
+  }
+  .grid[data-visible="1"] .space:not(.collapsed) .space-hero {
+    grid-column: 1; grid-row: 1 / span 2;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 24px 28px; border-bottom: 0; border-right: 1px solid var(--line-soft);
+  }
+  .grid[data-visible="1"] .space:not(.collapsed) .space-tagline { font-size: 13.5px; max-width: 360px; }
+  .grid[data-visible="1"] .space:not(.collapsed) .space-figures { margin-top: 20px; }
+  .grid[data-visible="1"] .space:not(.collapsed) .space-count { font-size: 56px; }
+  .grid[data-visible="1"] .space:not(.collapsed) .space-viz { grid-column: 2; grid-row: 1; padding: 22px 26px 4px; }
+  .grid[data-visible="1"] .space:not(.collapsed) .sub-links { grid-column: 2; grid-row: 2; padding: 10px 16px 14px; }
+  .grid[data-visible="1"] .space:not(.collapsed) .space-cta { grid-column: 1 / -1; grid-row: 3; }
+
+  .empty-spaces {
+    display: none; align-items: center; gap: 10px; padding: 18px 20px;
+    background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius);
+    font-size: 13px; color: var(--muted);
+  }
+  .empty-spaces.show { display: flex; }
+  .empty-spaces svg { width: 18px; height: 18px; flex: none; color: #9aa3ae; }
+
+  .footnote { display: flex; align-items: flex-start; gap: 8px; margin-top: 24px; font-size: 12px; color: var(--muted); max-width: 900px; }
+  .footnote svg { width: 14px; height: 14px; flex: none; color: #9aa3ae; margin-top: 1px; }
+
+  @media (max-width: 1020px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi:nth-child(3) { border-left: 0; }
+    .kpi:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.10); }
+    .work-grid { grid-template-columns: 1fr; }
+    .group-head { flex-wrap: wrap; }
+    .grid[data-visible="1"] .space:not(.collapsed) { display: flex; flex-direction: column; }
+    .grid[data-visible="1"] .space:not(.collapsed) .space-hero { padding: 18px 20px 16px; border-right: 0; border-bottom: 1px solid var(--line-soft); justify-content: flex-start; }
+    .grid[data-visible="1"] .space:not(.collapsed) .space-tagline { max-width: none; }
+    .grid[data-visible="1"] .space:not(.collapsed) .space-figures { margin-top: 14px; }
+    .grid[data-visible="1"] .space:not(.collapsed) .space-count { font-size: 40px; }
+    .grid[data-visible="1"] .space:not(.collapsed) .space-viz { padding: 14px 18px 2px; }
+    .grid[data-visible="1"] .space:not(.collapsed) .sub-links { padding: 8px 10px 10px; }
+  }
+  @media (max-width: 640px) {
+    main { padding: 18px 14px 48px; }
+    .appbar { padding: 0 14px; }
+    .hero-top { flex-direction: column; padding: 22px 20px 18px; }
+    .hero h1 { font-size: 38px; }
+    .kpis { grid-template-columns: 1fr; }
+    .kpi + .kpi { border-left: 0; border-top: 1px solid rgba(255,255,255,.10); }
+    .kpi { padding: 13px 20px 14px; }
+    .grid { grid-template-columns: 1fr; }
+    .task { grid-template-columns: auto minmax(0, 1fr); }
+    .task-due { grid-column: 2; }
+    .rights-demo { border-radius: 14px; width: 100%; }
+    .tools { width: 100%; justify-content: flex-start; }
+    .customize-panel { right: 14px; left: auto; }
+    .appbar .crumb { display: none; }
+    .appbar .tenant { display: none; }
+    .appbar .btn-customize { padding: 6px 9px; font-size: 11.5px; }
+    .pipe-step small { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="appbar-left">
+    <span class="logo"><span class="logo-mark">V<i></i></span>Val·io</span>
+    <span class="sep"></span>
+    <span class="crumb">Tableau de bord</span>
+  </div>
+  <div class="appbar-right">
+    <button class="btn-customize" id="customize-btn" type="button" aria-expanded="false" aria-controls="customize-panel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
+      Personnaliser
+    </button>
+    <span class="tenant"><span class="tenant-initial">B</span>BioNova SAS</span>
+    <span class="avatar">CM</span>
+  </div>
+</header>
+
+<main>
+  <!-- Bandeau : titre + indicateurs personnels -->
+  <section class="hero" aria-label="Accueil">
+    <div class="hero-top">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Accueil · mercredi 23 décembre</p>
+        <h1>Bonjour, Camille</h1>
+        <p class="hero-desc"><b>7 tâches</b> et <b>2 contributions</b> vous attendent, dont <b>2 tâches en retard</b>. Retrouvez ici l'essentiel de votre journée et vos accès en un clic.</p>
+      </div>
+      <a class="hero-cta" id="hero-cta" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        Nouvelle demande
+      </a>
+    </div>
+    <nav class="kpis" aria-label="Indicateurs personnels">
+      <a class="kpi" href="#taches">
+        <span class="kpi-label"><span class="kdot info"></span>Mes tâches ouvertes</span>
+        <span class="kpi-row">
+          <span class="kpi-value">7</span>
+          <svg class="kpi-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+        </span>
+        <span class="kpi-sub">sur 2 projets et 1 demande</span>
+      </a>
+      <a class="kpi" href="#taches">
+        <span class="kpi-label"><span class="kdot danger"></span>En retard</span>
+        <span class="kpi-row">
+          <span class="kpi-value">2</span>
+          <svg class="kpi-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+        </span>
+        <span class="kpi-sub danger">à traiter en priorité</span>
+      </a>
+      <a class="kpi" href="#contributions">
+        <span class="kpi-label"><span class="kdot violet"></span>Mes contributions</span>
+        <span class="kpi-row">
+          <span class="kpi-value">2</span>
+          <svg class="kpi-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+        </span>
+        <span class="kpi-sub">dossiers en exploration</span>
+      </a>
+      <a class="kpi" href="#demandes">
+        <span class="kpi-label"><span class="kdot ok"></span>Mes demandes</span>
+        <span class="kpi-row">
+          <span class="kpi-value">4</span>
+          <svg class="kpi-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+        </span>
+        <span class="kpi-sub">dont 1 au comité d'engagement</span>
+      </a>
+    </nav>
+  </section>
+
+  <!-- À faire maintenant -->
+  <section class="group" id="group-todo" aria-labelledby="grp-todo">
+    <div class="group-head">
+      <div>
+        <div class="group-title"><span class="group-bar"></span><h2 id="grp-todo">À faire maintenant</h2></div>
+        <p class="group-sub">Vos tâches et contributions en cours, ouvrables directement.</p>
+      </div>
+      <span class="group-count">Vos priorités</span>
+    </div>
+
+    <div class="work-grid" id="work-grid">
+      <!-- Mes tâches -->
+      <article class="panel" id="taches" data-block="taches" aria-labelledby="ttl-taches">
+        <header class="panel-head">
+          <span class="panel-icon" aria-hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </span>
+          <h3 id="ttl-taches">Mes tâches</h3>
+          <span class="collapsed-summary">6 affichées sur 7</span>
+          <span class="pill-count" id="tasks-count">7</span>
+          <a class="see-all" href="#">Tout voir
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+          <button class="collapse-btn" type="button" aria-label="Replier Mes tâches" aria-expanded="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+          </button>
+        </header>
+
+        <div class="filters" role="group" aria-label="Filtrer les tâches">
+          <button class="filter active" type="button">Toutes <b>7</b></button>
+          <button class="filter danger" type="button">En retard <b>2</b></button>
+          <button class="filter" type="button">Aujourd'hui <b>1</b></button>
+          <button class="filter" type="button">À venir <b>3</b></button>
+        </div>
+
+        <div class="task-list">
+          <div class="task">
+            <button class="task-check" type="button" aria-label="Terminer la tâche">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <div class="task-main">
+              <span class="task-title">Compléter l'analyse de risque fournisseur</span>
+              <div class="task-meta">
+                <span class="tag"><i></i>Voir · Risques</span>
+                <span class="sepdot"></span>
+                <span>Ligne Oncologie</span>
+              </div>
+            </div>
+            <span class="task-due danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              En retard · 18 déc.
+            </span>
+          </div>
+
+          <div class="task">
+            <button class="task-check" type="button" aria-label="Terminer la tâche">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <div class="task-main">
+              <span class="task-title">Valider le plan de test avec la DSI</span>
+              <div class="task-meta">
+                <span class="tag"><i></i>Projet · Portail patients</span>
+                <span class="sepdot"></span>
+                <span>Ligne Oncologie</span>
+              </div>
+            </div>
+            <span class="task-due danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              En retard · 20 déc.
+            </span>
+          </div>
+
+          <div class="task">
+            <button class="task-check" type="button" aria-label="Terminer la tâche">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <div class="task-main">
+              <span class="task-title">Finaliser la cartographie du flux de facturation</span>
+              <div class="task-meta">
+                <span class="tag"><i></i>Projet · Digitalisation facturation</span>
+                <span class="sepdot"></span>
+                <span>Ligne Oncologie</span>
+              </div>
+            </div>
+            <span class="task-due warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Aujourd'hui
+            </span>
+          </div>
+
+          <div class="task">
+            <button class="task-check" type="button" aria-label="Terminer la tâche">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <div class="task-main">
+              <span class="task-title">Préparer le dossier pour le comité d'instruction</span>
+              <div class="task-meta">
+                <span class="tag violet"><i></i>Demande · Automatisation des relances</span>
+                <span class="sepdot"></span>
+                <span>Réf. DEM-024</span>
+              </div>
+            </div>
+            <span class="task-due">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Ven. 26 déc.
+            </span>
+          </div>
+
+          <div class="task">
+            <button class="task-check" type="button" aria-label="Terminer la tâche">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <div class="task-main">
+              <span class="task-title">Mettre à jour la fiche processus Ventes</span>
+              <div class="task-meta">
+                <span class="tag sky"><i></i>Processus · P2P</span>
+                <span class="sepdot"></span>
+                <span>Voir · Processus</span>
+              </div>
+            </div>
+            <span class="task-due">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Mar. 30 déc.
+            </span>
+          </div>
+
+          <div class="task">
+            <button class="task-check" type="button" aria-label="Terminer la tâche">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <div class="task-main">
+              <span class="task-title">Recetter le module de facturation avec les utilisateurs clés</span>
+              <div class="task-meta">
+                <span class="tag"><i></i>Projet · Digitalisation facturation</span>
+                <span class="sepdot"></span>
+                <span>Ligne Oncologie</span>
+              </div>
+            </div>
+            <span class="task-due">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Jeu. 8 janv.
+            </span>
+          </div>
+        </div>
+
+        <div class="quick-add" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          Ajouter une tâche…
+          <kbd>Entrée</kbd>
+        </div>
+
+        <footer class="panel-foot">
+          <span>6 tâches affichées sur 7</span>
+          <a href="#">Ouvrir toutes mes tâches
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+        </footer>
+      </article>
+
+      <div class="stack">
+        <!-- Mes contributions -->
+        <article class="panel" id="contributions" data-block="contributions" aria-labelledby="ttl-contrib">
+          <header class="panel-head">
+            <span class="panel-icon" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <h3 id="ttl-contrib">Mes contributions</h3>
+            <span class="collapsed-summary">2 dossiers en exploration</span>
+            <span class="pill-count">2</span>
+            <a class="see-all" href="#">Tout voir
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+            <button class="collapse-btn" type="button" aria-label="Replier Mes contributions" aria-expanded="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+          </header>
+          <div class="contrib-list">
+            <a class="contrib" href="#">
+              <div class="contrib-top">
+                <span class="contrib-title">Diagnostic flux atelier
+                  <small>Exploration · ligne Oncologie</small>
+                </span>
+                <span class="contrib-arrow" aria-hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </span>
+              </div>
+              <div class="bar"><span style="width:60%"></span></div>
+              <div class="contrib-bottom">
+                <span><b>3 / 5</b> contributions</span>
+                <span class="contrib-due warn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  2 attendues · 26 déc.
+                </span>
+              </div>
+            </a>
+            <a class="contrib" href="#">
+              <div class="contrib-top">
+                <span class="contrib-title">Parcours patient en ligne
+                  <small>Exploration · ligne Oncologie</small>
+                </span>
+                <span class="contrib-arrow" aria-hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </span>
+              </div>
+              <div class="bar"><span style="width:67%"></span></div>
+              <div class="contrib-bottom">
+                <span><b>4 / 6</b> contributions</span>
+                <span class="contrib-due">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  1 attendue · 5 janv.
+                </span>
+              </div>
+            </a>
+          </div>
+          <footer class="panel-foot">
+            <span>Vos avis attendus par les équipes</span>
+            <a href="#">Voir mes contributions
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Mes demandes -->
+        <article class="panel" id="demandes" data-block="demandes" aria-labelledby="ttl-demandes">
+          <header class="panel-head">
+            <span class="panel-icon" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+            </span>
+            <h3 id="ttl-demandes">Mes demandes</h3>
+            <span class="collapsed-summary">4 demandes actives</span>
+            <span class="pill-count">4</span>
+            <a class="see-all" href="#">Tout voir
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+            <button class="collapse-btn" type="button" aria-label="Replier Mes demandes" aria-expanded="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+          </header>
+          <div class="demande-list">
+            <a class="demande-row" href="#">
+              <span class="demande-ref">024</span>
+              <span class="demande-main">
+                <span class="demande-title">Automatisation des relances clients</span>
+                <span class="demande-meta">En instruction · mise à jour hier</span>
+              </span>
+              <span class="tag violet"><i></i>Instruction</span>
+              <span class="demande-arrow" aria-hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </span>
+            </a>
+            <a class="demande-row" href="#">
+              <span class="demande-ref">019</span>
+              <span class="demande-main">
+                <span class="demande-title">Refonte du parcours d'accueil</span>
+                <span class="demande-meta">Au comité d'engagement · 8 janv.</span>
+              </span>
+              <span class="tag danger"><i></i>Engagement</span>
+              <span class="demande-arrow" aria-hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </span>
+            </a>
+            <a class="demande-row" href="#">
+              <span class="demande-ref">031</span>
+              <span class="demande-main">
+                <span class="demande-title">Suivi des indicateurs qualité</span>
+                <span class="demande-meta">En exploration · 2 contributeurs</span>
+              </span>
+              <span class="tag emerald"><i></i>Exploration</span>
+              <span class="demande-arrow" aria-hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vos espaces selon vos droits -->
+  <section class="group" aria-labelledby="grp-espaces">
+    <div class="group-head">
+      <div>
+        <div class="group-title"><span class="group-bar"></span><h2 id="grp-espaces">Vos espaces</h2><span class="group-count" id="spaces-count">3 espaces</span></div>
+        <p class="group-sub">Un accès direct à chaque espace ouvert par votre rôle.</p>
+      </div>
+      <div class="tools">
+        <div class="rights-demo" role="group" aria-label="Démonstration des droits d'accès">
+          <span>Droits (démo)</span>
+          <label class="switch">
+            <input type="checkbox" id="right-voir" checked>
+            <span class="knob"></span>
+            <span class="sw-label">Voir</span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="right-decider" checked>
+            <span class="knob"></span>
+            <span class="sw-label">Décider</span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="right-accelerer" checked>
+            <span class="knob"></span>
+            <span class="sw-label">Accélérer</span>
+          </label>
+        </div>
+
+        <div class="customize-panel" id="customize-panel" hidden>
+          <p class="cp-title">Personnaliser ma page</p>
+          <p class="cp-sub">Choisissez les blocs affichés sur votre accueil. Les préférences sont conservées sur cet appareil.</p>
+
+          <p class="cp-group">À faire maintenant</p>
+          <div class="pref-list">
+            <label class="pref-row">
+              <input type="checkbox" id="pref-taches" checked>
+              <span class="pref-dot" style="background:#0a2540;"></span>
+              <span class="pref-name">Mes tâches<small>Vos tâches ouvertes</small></span>
+              <span class="pref-count" data-pref-count="taches">7</span>
+            </label>
+            <label class="pref-row">
+              <input type="checkbox" id="pref-contributions" checked>
+              <span class="pref-dot" style="background:#7c3aed;"></span>
+              <span class="pref-name">Mes contributions<small>Explorations où votre avis est attendu</small></span>
+              <span class="pref-count" data-pref-count="contributions">2</span>
+            </label>
+            <label class="pref-row">
+              <input type="checkbox" id="pref-demandes" checked>
+              <span class="pref-dot" style="background:#d97706;"></span>
+              <span class="pref-name">Mes demandes<small>Demandes que vous avez déposées</small></span>
+              <span class="pref-count" data-pref-count="demandes">4</span>
+            </label>
+          </div>
+
+          <p class="cp-group">Vos espaces</p>
+          <div class="pref-list">
+            <label class="pref-row">
+              <input type="checkbox" id="pref-voir" checked>
+              <span class="pref-dot" style="background:#0369a1;"></span>
+              <span class="pref-name">Voir<small>Entreprise, processus et ressources</small></span>
+              <span class="pref-count" data-pref-count="voir">381</span>
+            </label>
+            <label class="pref-row">
+              <input type="checkbox" id="pref-decider" checked>
+              <span class="pref-dot" style="background:#7c3aed;"></span>
+              <span class="pref-name">Décider<small>Demandes et comités</small></span>
+              <span class="pref-count" data-pref-count="decider">4</span>
+            </label>
+            <label class="pref-row">
+              <input type="checkbox" id="pref-accelerer" checked>
+              <span class="pref-dot" style="background:#d62828;"></span>
+              <span class="pref-name">Accélérer<small>Projets et Change</small></span>
+              <span class="pref-count" data-pref-count="accelerer">3</span>
+            </label>
+          </div>
+
+          <p class="cp-rule">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            Un bloc vide est masqué automatiquement. Un espace non autorisé par votre rôle reste masqué même s'il est coché.
+          </p>
+
+          <div class="cp-demo">
+            <p class="cp-demo-label">Démo — rendre un bloc vide</p>
+            <div class="empty-chips">
+              <button class="empty-chip" type="button" data-empty="taches">Tâches</button>
+              <button class="empty-chip" type="button" data-empty="contributions">Contributions</button>
+              <button class="empty-chip" type="button" data-empty="demandes">Demandes</button>
+              <button class="empty-chip" type="button" data-empty="voir">Voir</button>
+              <button class="empty-chip" type="button" data-empty="decider">Décider</button>
+              <button class="empty-chip" type="button" data-empty="accelerer">Accélérer</button>
+            </div>
+          </div>
+
+          <footer class="cp-foot">
+            <button class="cp-reset" id="pref-reset" type="button">Réinitialiser</button>
+            <button class="cp-done" id="customize-done" type="button">Terminé</button>
+          </footer>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" id="spaces-grid">
+      <!-- Voir -->
+      <article class="space" data-space="voir" style="--accent:#0369a1; --accent-soft:#e0f2fe;">
+        <div class="space-hero">
+          <header class="space-head">
+            <span class="space-icon" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+            <h3><a href="#">Voir</a></h3>
+            <span class="collapsed-summary">381 ressources · 7 blocs</span>
+            <span class="access-pill"><i></i>Lecture</span>
+            <button class="collapse-btn" type="button" aria-label="Replier Voir" aria-expanded="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+            <a class="go" href="#" aria-label="Ouvrir Voir">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </header>
+          <p class="space-tagline">Votre entreprise, bloc par bloc : processus, rôles, tâches, outils, risques, exigences et documents.</p>
+          <div class="space-figures">
+            <div>
+              <p class="space-count">381</p>
+              <p class="space-unit">ressources référencées</p>
+            </div>
+            <span class="badge-soft"><i></i>7 blocs</span>
+          </div>
+        </div>
+
+        <div class="space-viz">
+          <div class="mini-label">Répartition <span>381 ressources</span></div>
+          <div class="dist-bar" role="img" aria-label="Répartition : Processus 64, Tâches 128, Rôles 42, Autres 147">
+            <i style="width:16.8%; background:#0369a1;"></i>
+            <i style="width:33.6%; background:#0a2540;"></i>
+            <i style="width:11%; background:#7c3aed;"></i>
+            <i style="width:38.6%; background:#cbd5e1;"></i>
+          </div>
+          <div class="dist-legend">
+            <span><em style="background:#0369a1;"></em>Processus <b>64</b></span>
+            <span><em style="background:#0a2540;"></em>Tâches <b>128</b></span>
+            <span><em style="background:#7c3aed;"></em>Rôles <b>42</b></span>
+            <span><em style="background:#cbd5e1;"></em>Autres <b>147</b></span>
+          </div>
+        </div>
+
+        <div class="sub-links">
+          <a class="sub-link" href="#" style="--accent:#0369a1; --tint:#e0f2fe;">
+            <span class="sub-ic" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
+            </span>
+            <span class="sub-main"><b>Processus</b><small>64 processus actifs cartographiés</small></span>
+            <span class="sub-count">64</span>
+            <span class="sub-chev" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <a class="sub-link" href="#" style="--accent:#0369a1; --tint:#e0f2fe;">
+            <span class="sub-ic" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="sub-main"><b>Rôles &amp; organigramme</b><small>Organigramme et fiches de poste</small></span>
+            <span class="sub-count">42</span>
+            <span class="sub-chev" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <a class="sub-link" href="#" style="--accent:#0369a1; --tint:#e0f2fe;">
+            <span class="sub-ic" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span class="sub-main"><b>Tâches</b><small>128 tâches documentées</small></span>
+            <span class="sub-count">128</span>
+            <span class="sub-chev" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+        </div>
+
+        <a class="space-cta" href="#">
+          <span>Explorer les 7 blocs
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+          <small>Lecture seule</small>
+        </a>
+      </article>
+
+      <!-- Décider -->
+      <article class="space" data-space="decider" style="--accent:#7c3aed; --accent-soft:#f1ebfd;">
+        <div class="space-hero">
+          <header class="space-head">
+            <span class="space-icon" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+            </span>
+            <h3><a href="#">Décider</a></h3>
+            <span class="collapsed-summary">4 demandes actives · 1 à arbitrer</span>
+            <span class="access-pill write"><i></i>Complet</span>
+            <button class="collapse-btn" type="button" aria-label="Replier Décider" aria-expanded="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+            <a class="go" href="#" aria-label="Ouvrir Décider">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </header>
+          <p class="space-tagline">De la demande déposée à la décision : instruire, explorer, engager.</p>
+          <div class="space-figures">
+            <div>
+              <p class="space-count">4</p>
+              <p class="space-unit">demandes actives dans votre périmètre</p>
+            </div>
+            <span class="badge-soft danger"><i></i>1 à arbitrer</span>
+          </div>
+        </div>
+
+        <div class="space-viz">
+          <div class="mini-label">Pipeline <span>4 dossiers</span></div>
+          <div class="pipe" role="img" aria-label="Pipeline : 2 en instruction, 1 en exploration, 1 au comité d'engagement">
+            <div class="pipe-step" style="--c:#d97706;">
+              <span class="pipe-lbl"><i></i>Instruction</span>
+              <b>2</b>
+              <small>dossiers</small>
+            </div>
+            <div class="pipe-step" style="--c:#0284c7;">
+              <span class="pipe-lbl"><i></i>Exploration</span>
+              <b>1</b>
+              <small>dossier</small>
+            </div>
+            <div class="pipe-step" style="--c:#d62828;">
+              <span class="pipe-lbl"><i></i>Engagement</span>
+              <b>1</b>
+              <small>8 janv.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-links">
+          <a class="sub-link" href="#" style="--accent:#7c3aed; --tint:#f1ebfd;">
+            <span class="sub-ic" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+            </span>
+            <span class="sub-main"><b>Demandes</b><small>Toutes vos demandes actives</small></span>
+            <span class="sub-count">4</span>
+            <span class="sub-chev" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <a class="sub-link" href="#" style="--accent:#7c3aed; --tint:#f1ebfd;">
+            <span class="sub-ic" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>
+            </span>
+            <span class="sub-main"><b>Comité d'instruction</b><small>2 dossiers à l'ordre du jour</small></span>
+            <span class="sub-count">2</span>
+            <span class="sub-chev" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <a class="sub-link" href="#" style="--accent:#7c3aed; --tint:#f1ebfd;">
+            <span class="sub-ic" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
+            </span>
+            <span class="sub-main"><b>Comité d'engagement</b><small>1 décision attendue le 8 janv.</small></span>
+            <span class="sub-count">1</span>
+            <span class="sub-chev" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+        </div>
+
+        <a class="space-cta" href="#">
+          <span>Ouvrir Décider
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+          <small>Délai moyen 12 j</small>
+        </a>
+      </article>
+
+      <!-- Accélérer -->
+      <article class="space" data-space="accelerer" style="--accent:#d62828; --accent-soft:#fdecec;">
+        <div class="space-hero">
+          <header class="space-head">
+            <span class="space-icon" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+            </span>
+            <h3><a href="#">Accélérer</a></h3>
+            <span class="collapsed-summary">3 projets actifs · 36 %</span>
+            <span class="access-pill write"><i></i>Complet</span>
+            <button class="collapse-btn" type="button" aria-label="Replier Accélérer" aria-expanded="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+            <a class="go" href="#" aria-label="Ouvrir Accélérer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </header>
+          <p class="space-tagline">Piloter les projets d'exécution et ouvrir Change depuis un projet.</p>
+          <div class="space-figures">
+            <div>
+              <p class="space-count">3</p>
+              <p class="space-unit">projets actifs</p>
+            </div>
+            <div class="ring-wrap">
+              <div class="ring" style="--p:36"><span>36 %</span></div>
+              <span class="ring-cap">avancement</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-viz">
+          <div class="mini-label">Portefeuille <span>3 projets</span></div>
+          <div class="dist-bar" role="img" aria-label="Portefeuille : 2 projets en cours, 1 projet planifié">
+            <i style="width:66.6%; background:#059669;"></i>
+            <i style="width:33.4%; background:#0284c7;"></i>
+          </div>
+          <div class="dist-legend">
+            <span><em style="background:#059669;"></em>En cours <b>2</b></span>
+            <span><em style="background:#0284c7;"></em>Planifié <b>1</b></span>
+            <span><em style="background:#e08a0b;"></em>À surveiller <b>1</b></span>
+          </div>
+        </div>
+
+        <div class="sub-links">
+          <a class="sub-link" href="#" style="--accent:#d62828; --tint:#fdecec;">
+            <span class="sub-ic" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M2 10h20"/></svg>
+            </span>
+            <span class="sub-main"><b>Projets</b><small>Portefeuille, avancement et météo</small></span>
+            <span class="sub-count">3</span>
+            <span class="sub-chev" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <a class="sub-link" href="#" style="--accent:#d62828; --tint:#fdecec;">
+            <span class="sub-ic" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
+            </span>
+            <span class="sub-main"><b>Change</b><small>1 projet ouvert à Change</small></span>
+            <span class="sub-count">1</span>
+            <span class="sub-chev" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <a class="sub-link" href="#" style="--accent:#d62828; --tint:#fdecec;">
+            <span class="sub-ic" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            </span>
+            <span class="sub-main"><b>Échéance proche</b><small>Portail patients · revue le 5 janv.</small></span>
+            <span class="sub-count">5 janv.</span>
+            <span class="sub-chev" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+        </div>
+
+        <a class="space-cta" href="#">
+          <span>Ouvrir Accélérer
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+          <small>Projets et Change</small>
+        </a>
+      </article>
+    </div>
+
+    <div class="empty-spaces" id="empty-spaces">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+      Aucun espace à afficher pour le moment. Vérifiez vos droits ou activez un espace depuis « Personnaliser ».
+    </div>
+  </section>
+
+  <p class="footnote">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+    Maquette — chiffres d'exemple. Les six blocs (Mes tâches, Mes contributions, Mes demandes, Voir, Décider, Accélérer) sont repliables via leur chevron et cochables dans « Personnaliser » (préférences conservées dans le navigateur). Un bloc vide est masqué automatiquement ; un espace non autorisé par le rôle reste masqué (Voir = Ressources ou Processus ; Décider = Demandes ; Accélérer = Projets). Les blocs visibles s'étirent pour occuper la largeur disponible : une seule carte d'espace passe en deux colonnes, et si « Mes tâches » est masqué, contributions et demandes se partagent la largeur. Les interrupteurs « Droits (démo) » et les boutons « rendre un bloc vide » simulent les cas limites.
+  </p>
+</main>
+
+<script>
+  (function () {
+    var workBlocks = ["taches", "contributions", "demandes"];
+    var spaceBlocks = ["voir", "decider", "accelerer"];
+    var blocks = workBlocks.concat(spaceBlocks);
+    var storageKey = "valio-accueil-blocs";
+    var defaults = { taches: true, contributions: true, demandes: true, voir: true, decider: true, accelerer: true };
+    var counts = { taches: "7", contributions: "2", demandes: "4", voir: "381", decider: "4", accelerer: "3" };
+    var labels = {
+      taches: "Mes tâches",
+      contributions: "Mes contributions",
+      demandes: "Mes demandes",
+      voir: "Voir",
+      decider: "Décider",
+      accelerer: "Accélérer"
+    };
+    var emptied = { taches: false, contributions: false, demandes: false, voir: false, decider: false, accelerer: false };
+
+    var spacesGrid = document.getElementById("spaces-grid");
+    var workGrid = document.getElementById("work-grid");
+    var groupTodo = document.getElementById("group-todo");
+    var empty = document.getElementById("empty-spaces");
+    var cta = document.getElementById("hero-cta");
+    var spacesCount = document.getElementById("spaces-count");
+    var panel = document.getElementById("customize-panel");
+    var customizeBtn = document.getElementById("customize-btn");
+
+    function loadPrefs() {
+      var result = Object.assign({}, defaults);
+      try {
+        var raw = localStorage.getItem(storageKey);
+        if (!raw) return result;
+        var parsed = JSON.parse(raw);
+        blocks.forEach(function (b) { result[b] = parsed[b] !== false; });
+      } catch (e) {}
+      return result;
+    }
+    function savePrefs() {
+      try { localStorage.setItem(storageKey, JSON.stringify(prefs)); } catch (e) {}
+    }
+    var prefs = loadPrefs();
+
+    function isSpace(b) { return spaceBlocks.indexOf(b) !== -1; }
+    function blockEl(b) {
+      return isSpace(b)
+        ? spacesGrid.querySelector('[data-space="' + b + '"]')
+        : document.querySelector('[data-block="' + b + '"]');
+    }
+    function rightInput(b) { return document.getElementById("right-" + b); }
+    function prefInput(b) { return document.getElementById("pref-" + b); }
+
+    function sync() {
+      var visibleSpaces = 0;
+      var state = {};
+
+      blocks.forEach(function (b) {
+        var allowed = !isSpace(b) || (rightInput(b) && rightInput(b).checked);
+        var show = allowed && prefs[b] && !emptied[b];
+        state[b] = show;
+        blockEl(b).hidden = !show;
+        if (show && isSpace(b)) visibleSpaces += 1;
+
+        var prefCount = document.querySelector('[data-pref-count="' + b + '"]');
+        if (prefCount) {
+          prefCount.textContent = emptied[b] ? "vide" : counts[b];
+          prefCount.classList.toggle("empty", emptied[b]);
+        }
+      });
+
+      spacesGrid.dataset.visible = String(visibleSpaces);
+      spacesCount.textContent = visibleSpaces + (visibleSpaces === 1 ? " espace" : " espaces");
+      empty.classList.toggle("show", visibleSpaces === 0);
+
+      var leftVisible = state.taches;
+      var rightCount = (state.contributions ? 1 : 0) + (state.demandes ? 1 : 0);
+      workGrid.dataset.left = leftVisible ? "1" : "0";
+      workGrid.dataset.right = rightCount ? "1" : "0";
+      groupTodo.hidden = !leftVisible && rightCount === 0;
+
+      if (cta) cta.style.display = rightInput("decider").checked ? "" : "none";
+    }
+
+    blocks.forEach(function (b) {
+      var rInput = rightInput(b);
+      if (rInput) rInput.addEventListener("change", sync);
+      var pInput = prefInput(b);
+      pInput.checked = prefs[b];
+      pInput.addEventListener("change", function () {
+        prefs[b] = pInput.checked;
+        savePrefs();
+        sync();
+      });
+    });
+
+    document.querySelectorAll("[data-empty]").forEach(function (btn) {
+      var b = btn.getAttribute("data-empty");
+      btn.addEventListener("click", function () {
+        emptied[b] = !emptied[b];
+        btn.classList.toggle("on", emptied[b]);
+        sync();
+      });
+    });
+
+    function setPanel(open) {
+      panel.hidden = !open;
+      customizeBtn.setAttribute("aria-expanded", String(open));
+    }
+    customizeBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setPanel(panel.hidden);
+    });
+    document.getElementById("customize-done").addEventListener("click", function () { setPanel(false); });
+    document.getElementById("pref-reset").addEventListener("click", function () {
+      prefs = Object.assign({}, defaults);
+      blocks.forEach(function (b) {
+        prefInput(b).checked = true;
+        emptied[b] = false;
+      });
+      document.querySelectorAll("[data-empty]").forEach(function (btn) { btn.classList.remove("on"); });
+      savePrefs();
+      sync();
+    });
+    panel.addEventListener("click", function (e) { e.stopPropagation(); });
+    document.addEventListener("click", function () { if (!panel.hidden) setPanel(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) setPanel(false); });
+
+    document.querySelectorAll(".collapse-btn").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var card = btn.closest(".space, .panel");
+        var collapsed = card.classList.toggle("collapsed");
+        btn.setAttribute("aria-expanded", String(!collapsed));
+        var key = card.getAttribute("data-space") || card.getAttribute("data-block");
+        btn.setAttribute("aria-label", (collapsed ? "Déplier " : "Replier ") + labels[key]);
+      });
+    });
+
+    document.querySelectorAll(".task-check").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        btn.closest(".task").classList.toggle("done");
+      });
+    });
+
+    sync();
+  })();
+</script>
+
+</body>
+</html>
