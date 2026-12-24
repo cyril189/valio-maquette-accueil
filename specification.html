@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spécification fonctionnelle — Accueil personnalisable Val·io</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-600: #0a2540; --brand-700: #081f36; --brand-500: #3d6088; --brand-300: #8aa3c0;
+    --brand-200: #b8c9db; --brand-100: #dce4ed; --brand-50: #f0f3f7; --red: #d62828;
+    --cream: #faf8f4; --card: #fff; --line: #e2ddd4; --line-soft: #ebe6de;
+    --ink: #18181b; --ink-2: #3d4f63; --muted: #6b7280;
+    --shadow-card: 0 1px 2px rgb(10 37 64 / .05), 0 6px 20px rgb(10 37 64 / .06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--cream); color: var(--ink); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--brand-500); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h1, h2, h3, h4, p { margin: 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; background: var(--brand-50); border: 1px solid var(--line-soft); border-radius: 5px; padding: 1px 5px; color: var(--brand-600); }
+
+  .appbar { height: 54px; background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: sticky; top: 0; z-index: 20; }
+  .appbar-left { display: flex; align-items: center; gap: 12px; }
+  .logo { display: inline-flex; align-items: center; gap: 8px; color: var(--brand-600); font-weight: 700; font-size: 15px; }
+  .logo-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--brand-600); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; gap: 2px; }
+  .logo-mark i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
+  .sep { width: 1px; height: 22px; background: var(--line); }
+  .crumb { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .appbar-right { display: flex; align-items: center; gap: 10px; }
+  .appbar-right a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 12px; font-weight: 600; color: var(--brand-600); }
+  .appbar-right a:hover { border-color: var(--brand-300); background: var(--brand-50); text-decoration: none; }
+  .appbar-right svg { width: 13px; height: 13px; }
+
+  .doc { max-width: 1040px; margin: 0 auto; padding: 26px 24px 90px; }
+
+  /* Cover */
+  .cover {
+    position: relative; overflow: hidden; border-radius: 16px; color: #fff; padding: 32px 34px 30px;
+    background:
+      radial-gradient(560px 260px at 88% -20%, rgba(124, 58, 237, 0.28), transparent 70%),
+      radial-gradient(420px 240px at 104% 120%, rgba(214, 40, 40, 0.20), transparent 70%),
+      linear-gradient(135deg, #0a2540 0%, #0f3a63 100%);
+    box-shadow: 0 10px 30px rgb(10 37 64 / 0.22);
+  }
+  .cover::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 38px 38px; mask-image: linear-gradient(90deg, transparent 20%, #000 100%); pointer-events: none;
+  }
+  .cover::after {
+    content: ""; position: absolute; width: 520px; height: 520px; right: -200px; top: -290px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.10); box-shadow: 0 0 0 52px rgba(255,255,255,.035), 0 0 0 104px rgba(255,255,255,.025); pointer-events: none;
+  }
+  .cover > * { position: relative; z-index: 1; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a9c0d9; }
+  .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 0 3px rgba(124,58,237,.28); }
+  .cover h1 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 46px; line-height: 1.02; letter-spacing: -0.01em; margin-top: 8px; }
+  .cover-desc { margin-top: 10px; font-size: 14.5px; color: #c5d5e6; max-width: 660px; }
+  .cover-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .cover-meta span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); font-size: 11.5px; font-weight: 600; color: #e2ecf6; }
+
+  /* TOC */
+  .toc { margin-top: 20px; padding: 16px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-card); }
+  .toc h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 22px; font-weight: 700; color: var(--brand-600); line-height: 1; margin-bottom: 10px; }
+  .toc ol { margin: 0; padding-left: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 26px; font-size: 12.5px; }
+  .toc li { color: var(--ink-2); }
+  .toc li a { color: var(--ink-2); font-weight: 500; }
+  .toc li a:hover { color: var(--brand-600); }
+
+  /* Sections */
+  .sec { margin-top: 30px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .sec-num { font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700; color: var(--brand-300); line-height: 1; min-width: 26px; }
+  .sec-head h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; font-weight: 700; color: var(--brand-600); line-height: 1.05; letter-spacing: -0.005em; }
+  .sec-sub { font-size: 13px; color: var(--muted); margin: 2px 0 14px 36px; }
+  h3 { font-size: 15px; font-weight: 700; color: var(--brand-600); margin: 22px 0 8px; }
+  h4 { font-size: 13px; font-weight: 700; color: var(--ink); margin: 16px 0 6px; }
+  p { margin: 0 0 9px; color: var(--ink-2); }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; color: var(--ink-2); }
+  li { margin-bottom: 3px; }
+  li b, p b { color: var(--ink); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-card); padding: 18px 20px; margin-bottom: 14px; }
+  .callout { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 12.8px; color: var(--ink-2); margin: 12px 0 16px; }
+  .callout svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--brand-500); }
+  .callout.rule { background: #f3f8fc; border-color: #cfe2f1; }
+  .callout.warn { background: #fffaf2; border-color: #f0dfc2; }
+  .callout b { color: var(--brand-600); }
+
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 12.5px; }
+  th { text-align: left; padding: 9px 11px; background: var(--brand-50); color: var(--brand-600); font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 8px 11px; border-bottom: 1px solid var(--line-soft); vertical-align: top; color: var(--ink-2); }
+  tr:last-child td { border-bottom: 0; }
+  td b { color: var(--ink); }
+  .table-wrap { overflow-x: auto; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #f3f1ec; color: var(--ink-2); box-shadow: inset 0 0 0 1px rgba(10,37,64,.06); white-space: nowrap; }
+  .tag.voir { background: #e0f2fe; color: #075985; }
+  .tag.decider { background: #f1ebfd; color: #5b21b6; }
+  .tag.accelerer { background: #fdecec; color: #9f1239; }
+  .tag.work { background: #eef2f7; color: #0a2540; }
+
+  /* Figures */
+  figure { margin: 14px 0 18px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-card); }
+  figure img { display: block; width: 100%; height: auto; border-radius: 9px; border: 1px solid var(--line-soft); }
+  figure.tall img { width: auto; max-width: 100%; max-height: 920px; margin: 0 auto; }
+  figcaption { margin-top: 9px; font-size: 11.8px; color: var(--muted); line-height: 1.45; }
+  figcaption b { color: var(--ink-2); }
+  .fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .fig-grid figure { margin: 0; }
+
+  .checklist { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .checklist li { display: flex; align-items: flex-start; gap: 9px; padding: 7px 10px; background: #fff; border: 1px solid var(--line-soft); border-radius: 9px; font-size: 12.5px; color: var(--ink-2); margin: 0; }
+  .checklist li::before { content: ""; width: 13px; height: 13px; border: 1.5px solid var(--brand-300); border-radius: 3px; flex: none; margin-top: 2px; }
+  .checklist .id { flex: none; font-size: 10.5px; font-weight: 700; color: var(--brand-500); letter-spacing: .03em; margin-top: 1px; min-width: 50px; }
+
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .link-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; }
+  .link-list a { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; font-size: 12.5px; font-weight: 600; color: var(--brand-600); }
+  .link-list a:hover { border-color: var(--brand-300); background: var(--brand-50); text-decoration: none; }
+  .link-list svg { width: 14px; height: 14px; flex: none; color: var(--brand-500); }
+  .link-list small { margin-left: auto; font-weight: 500; color: var(--muted); }
+
+  .foot { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  @media (max-width: 800px) {
+    .toc ol, .two-col, .fig-grid { grid-template-columns: 1fr; }
+    .cover { padding: 24px 20px; }
+    .cover h1 { font-size: 36px; }
+    .doc { padding: 18px 14px 60px; }
+    .appbar-right .hide-sm { display: none; }
+  }
+  @media print {
+    @page { margin: 14mm 12mm; }
+    body { background: #fff; font-size: 11px; }
+    .appbar { display: none; }
+    .doc { max-width: none; padding: 0; }
+    .cover { box-shadow: none; border-radius: 10px; padding: 22px 24px; }
+    .cover h1 { font-size: 36px; }
+    .toc { box-shadow: none; }
+    .card, figure, table { box-shadow: none; }
+    .sec { margin-top: 18px; }
+    .sec-head h2 { font-size: 24px; }
+    h3 { page-break-after: avoid; }
+    figure, table, .callout, .checklist li { page-break-inside: avoid; }
+    figure.tall img { max-height: 21cm; width: auto; }
+    a { color: var(--ink-2); }
+    .link-list a { border: 0; padding: 2px 0; background: none; }
+    .link-list small { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="appbar-left">
+    <span class="logo"><span class="logo-mark">V<i></i></span>Val·io</span>
+    <span class="sep"></span>
+    <span class="crumb">Spécification fonctionnelle — Accueil personnalisable</span>
+  </div>
+  <div class="appbar-right">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      <span class="hide-sm">Tous les livrables</span>
+    </a>
+    <a href="maquette-accueil.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span class="hide-sm">Maquette Accueil</span>
+    </a>
+    <a href="maquette-ecrans-parametres.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/></svg>
+      <span class="hide-sm">Maquette Paramètres</span>
+    </a>
+  </div>
+</header>
+
+<main class="doc">
+
+  <section class="cover">
+    <p class="eyebrow"><span class="eyebrow-dot"></span>Spécification fonctionnelle · Val·io</p>
+    <h1>Accueil personnalisable</h1>
+    <p class="cover-desc">Comportements attendus de la page d'accueil utilisateur et de l'écran Paramètres &gt; Écrans d'accueil : catalogue de blocs, indicateurs paramétrables, personnalisation de l'écran, modèles pré-paramétrés affectés aux rôles.</p>
+    <div class="cover-meta">
+      <span>Version 1.0 — 23 décembre 2026</span>
+      <span>Périmètre : Accueil + Paramètres &gt; Écrans d'accueil</span>
+      <span>Destinataire : développement</span>
+      <span>Statut : base de développement</span>
+    </div>
+  </section>
+
+  <nav class="toc" aria-label="Sommaire">
+    <h2>Sommaire</h2>
+    <ol>
+      <li><a href="#s1">Objet et périmètre</a></li>
+      <li><a href="#s2">Vocabulaire et modèle conceptuel</a></li>
+      <li><a href="#s3">Règles transverses</a></li>
+      <li><a href="#s4">Page d'accueil — structure</a></li>
+      <li><a href="#s5">Page d'accueil — comportements détaillés</a></li>
+      <li><a href="#s6">Paramètres &gt; Écrans d'accueil</a></li>
+      <li><a href="#s7">Critères d'acceptation</a></li>
+      <li><a href="#s8">Notes d'implémentation (proposition)</a></li>
+      <li><a href="#s9">Maquettes, captures et liens</a></li>
+      <li><a href="#s10">Points à préciser</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <section class="sec" id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Objet et périmètre</h2></div>
+    <div class="card">
+      <p>La page d'accueil devient un <b>écran composable</b> : chaque utilisateur voit les blocs et les indicateurs qui le concernent, dans l'ordre qu'il choisit, dans la limite de ses droits. Les administrateurs définissent des <b>écrans pré-paramétrés</b> (modèles) et les affectent aux rôles.</p>
+      <p><b>Dans le périmètre :</b> page d'accueil (bandeau titre et indicateurs, zones « À faire maintenant » et « Vos espaces »), panneau « Personnaliser ma page », repli / dépliage des blocs, comportements liés aux droits et aux blocs vides, écran Paramètres &gt; Écrans d'accueil (modèles, éditeur, affectation aux rôles, permission de gestion).</p>
+      <p><b>Hors périmètre de ce document :</b> rendu graphique exact (les maquettes font foi), contenu métier détaillé de chaque page Voir / Décider / Accélérer, données réelles (les maquettes utilisent des chiffres d'exemple), modalités de déploiement.</p>
+    </div>
+    <div class="callout rule">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <span><b>Maquettes cliquables :</b> <a href="maquette-accueil.html">Accueil</a> · <a href="maquette-ecrans-parametres.html">Paramètres &gt; Écrans d'accueil</a>. Elles servent de référence pour les libellés, les interactions et les états ; les chiffres sont fictifs.</span>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="sec" id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Vocabulaire et modèle conceptuel</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Terme</th><th>Définition</th></tr></thead>
+        <tbody>
+          <tr><td><b>Bloc</b></td><td>Unité affichable sur l'accueil : panneau de travail (Mes tâches, Mes contributions, Mes demandes), carte d'ensemble d'un espace (Voir, Décider, Accélérer) ou mini-bloc issu d'une page (Processus, Risques, Comité d'engagement, Projets…). Chaque bloc a un identifiant stable, un titre, un module de droit requis, une zone et un rendu.</td></tr>
+          <tr><td><b>Zone</b></td><td>Regroupement fixe de blocs. Il existe exactement deux zones : <b>« À faire maintenant »</b> (blocs de travail) et <b>« Vos espaces »</b> (blocs d'espaces). L'ordre est libre à l'intérieur d'une zone ; un bloc ne change jamais de zone.</td></tr>
+          <tr><td><b>Indicateur (KPI)</b></td><td>Élément cliquable du bandeau bleu en haut de l'accueil. Chaque indicateur appartient à un catalogue ; l'utilisateur en choisit entre <b>2 et 5</b> et peut les ordonner.</td></tr>
+          <tr><td><b>Écran modèle</b></td><td>Configuration enregistrée par un administrateur : liste ordonnée des indicateurs sélectionnés et des blocs sélectionnés dans chaque zone. Un modèle porte un nom et une description.</td></tr>
+          <tr><td><b>Affectation</b></td><td>Lien entre un rôle et un écran modèle. <b>Un rôle reçoit un seul modèle.</b> Plusieurs rôles peuvent partager le même modèle.</td></tr>
+          <tr><td><b>Personnalisation utilisateur</b></td><td>Choix propres à un utilisateur (indicateurs, blocs, ordre) qui remplacent l'écran du modèle de son rôle. Elle est conservée tant que le modèle du rôle ne change pas.</td></tr>
+          <tr><td><b>Rôle</b></td><td>Rôle métier ou d'administration porteur des permissions (modules Voir / Décider / Accélérer, etc.). Les droits du rôle priment toujours sur le modèle et sur la personnalisation.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sec" id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Règles transverses</h2></div>
+    <div class="callout rule">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <span><b>Ordre de priorité d'affichage d'un bloc :</b> (1) droit du rôle → (2) bloc vide → (3) sélection dans le modèle ou la personnalisation → (4) ordre défini. Un bloc non autorisé ou vide n'est <b>jamais</b> affiché, même s'il est coché dans un modèle ou dans la personnalisation.</span>
+    </div>
+    <ul>
+      <li><b>Deux zones fixes</b> : « À faire maintenant » et « Vos espaces ». La personnalisation ne déplace pas un bloc d'une zone à l'autre ; le glisser-déposer ne s'applique qu'entre blocs d'une même zone.</li>
+      <li><b>Indicateurs</b> : minimum 2, maximum 5. Une tentative pour descendre sous 2 ou monter au-dessus de 5 est refusée (case remise dans son état précédent + message temporaire).</li>
+      <li><b>Un seul modèle par rôle</b> : le sélecteur de rôle propose un modèle unique. Un modèle peut être affecté à plusieurs rôles.</li>
+      <li><b>Propagation d'un changement de modèle</b> : quand le modèle affecté à un rôle est modifié et enregistré, les utilisateurs de ce rôle reçoivent le nouvel écran (leur personnalisation est remplacée).</li>
+      <li><b>Existence des zones</b> : une zone sans aucun bloc visible est masquée (titre et contenu). Sur l'accueil, la zone « À faire maintenant » disparaît si ses trois blocs sont masqués ; la zone « Vos espaces » affiche un message si aucun espace n'est visible.</li>
+      <li><b>Blocs vides</b> : un bloc dont les données sont vides (0 tâche, 0 demande, 0 projet, 0 processus…) est masqué automatiquement. La décision se fait côté données, pas côté affichage seul.</li>
+      <li><b>Démo</b> : les réglages « Droits (démo) » et « rendre un bloc vide » de la maquette simulent les cas limites et ne sont pas à implémenter.</li>
+    </ul>
+  </section>
+
+  <!-- 4 -->
+  <section class="sec" id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Page d'accueil — structure</h2></div>
+    <p class="sec-sub">Référence : maquette <code>maquette-accueil.html</code>. La capture ci-dessous montre l'état par défaut (4 indicateurs, 3 blocs de travail, 6 blocs d'espaces).</p>
+
+    <figure class="tall">
+      <img src="captures/01-accueil-complet.png" alt="Accueil complet : bandeau Bonjour Camille avec 4 indicateurs, zone À faire maintenant avec Mes tâches, Mes contributions et Mes demandes, zone Vos espaces avec Voir, Processus, Décider, Comité d'engagement, Accélérer et Projets.">
+      <figcaption><b>Figure 1 — Accueil par défaut (capture pleine page).</b> De haut en bas : barre d'application avec le bouton « Personnaliser » ; bandeau « Bonjour, Camille » et 4 indicateurs ; zone « À faire maintenant » ; zone « Vos espaces » ; note de bas de page (maquette).</figcaption>
+    </figure>
+
+    <div class="two-col">
+      <div class="card">
+        <h3 style="margin-top:0">Bandeau</h3>
+        <ul>
+          <li><b>Titre et date</b> : « Bonjour, [prénom] » + date du jour ; phrase de synthèse personnelle.</li>
+          <li><b>Action « Nouvelle demande »</b> : affichée uniquement si l'utilisateur a le droit de déposer une demande (module Demandes).</li>
+          <li><b>Bandeau d'indicateurs</b> : 2 à 5 indicateurs cliquables ; la largeur de chaque tuile s'adapte au nombre (2 = 50 %, 3 = 33 %, 4 = 25 %, 5 = 20 %).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Zones</h3>
+        <ul>
+          <li><b>À faire maintenant</b> : blocs de travail (3 repris du catalogue actuel) ; en-tête de zone avec compteur « Vos priorités ».</li>
+          <li><b>Vos espaces</b> : cartes d'ensemble Voir / Décider / Accélérer + mini-blocs directs ; en-tête avec compteur « N espaces ».</li>
+          <li>Chaque zone possède un en-tête (barre navy, titre, sous-titre), masqué avec elle.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="sec" id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Page d'accueil — comportements détaillés</h2></div>
+
+    <h3>5.1 Indicateurs du bandeau</h3>
+    <p>Catalogue disponible (7 indicateurs). Chaque indicateur est une tuile cliquable qui renvoie vers le bloc ou la page correspondante. Les valeurs sont des exemples.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Indicateur</th><th>Exemple</th><th>Sous-texte</th><th>Lien</th><th>Défaut</th></tr></thead>
+        <tbody>
+          <tr><td><code>taches</code></td><td>Mes tâches ouvertes</td><td>7</td><td>sur 2 projets et 1 demande</td><td>Bloc Mes tâches</td><td>Oui</td></tr>
+          <tr><td><code>retard</code></td><td>En retard</td><td>2</td><td>à traiter en priorité</td><td>Bloc Mes tâches</td><td>Oui</td></tr>
+          <tr><td><code>contributions</code></td><td>Mes contributions</td><td>2</td><td>dossiers en exploration</td><td>Bloc Mes contributions</td><td>Oui</td></tr>
+          <tr><td><code>demandes</code></td><td>Mes demandes</td><td>4</td><td>dont 1 au comité d'engagement</td><td>Bloc Mes demandes</td><td>Oui</td></tr>
+          <tr><td><code>comite</code></td><td>À arbitrer en comité</td><td>1</td><td>décision attendue le 8 janv.</td><td>Comité d'engagement</td><td>Non</td></tr>
+          <tr><td><code>projets</code></td><td>Projets actifs</td><td>3</td><td>avancement moyen 36 %</td><td>Bloc Projets</td><td>Non</td></tr>
+          <tr><td><code>risques</code></td><td>Risques à traiter</td><td>22</td><td>dans le bloc Risques</td><td>Bloc Risques</td><td>Non</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>Un indicateur non sélectionné est masqué ; les tuiles visibles se répartissent toute la largeur du bandeau.</li>
+      <li>L'ordre des tuiles est celui défini par l'utilisateur (ou par le modèle du rôle à défaut).</li>
+      <li>Si le rôle n'a pas accès au bloc cible, l'indicateur est masqué (règle de priorité des droits).</li>
+    </ul>
+
+    <h3>5.2 Zone « À faire maintenant »</h3>
+    <p>Trois blocs disponibles : <span class="tag work">Mes tâches</span> <span class="tag work">Mes contributions</span> <span class="tag work">Mes demandes</span>.</p>
+    <ul>
+      <li><b>Disposition selon le nombre de blocs visibles</b> (après droits, vides et sélection) :
+        <ul>
+          <li><b>1 bloc</b> → pleine largeur ;</li>
+          <li><b>2 blocs</b> → côte à côte, 50 / 50 ;</li>
+          <li><b>3 blocs</b> → le <b>premier bloc visible dans l'ordre</b> devient le panneau principal (colonne large à gauche, sur toute la hauteur) ; les deux suivants s'empilent à droite.</li>
+        </ul>
+      </li>
+      <li><b>En-tête de panneau</b> (gauche → droite) : icône, titre, résumé replié (masqué en mode déplié), compteur, lien « Tout voir », poignée de glisser-déposer (6 points), chevron replier / déplier.</li>
+      <li><b>Mes tâches</b> : filtres « Toutes / En retard / Aujourd'hui / À venir » avec compteurs, cases à cocher pour terminer une tâche, échéance colorée (rouge en retard, orange aujourd'hui), ligne d'ajout rapide, pied « N tâches affichées sur M ». La ligne entière est cliquable.</li>
+      <li><b>Mes contributions</b> : une ligne par dossier d'exploration (barre de progression, « x / y contributions », prochaine échéance / contributions attendues).</li>
+      <li><b>Mes demandes</b> : mini-liste (référence, titre, statut, méta) avec lien vers la fiche.</li>
+      <li><b>Zone vide</b> : si aucun des trois blocs n'est visible, la zone et son en-tête sont masqués.</li>
+      <li><b>Bloc replié</b> : seul l'en-tête reste visible ; le panneau replié ne s'étire pas en hauteur. Résumés attendus : « 6 affichées sur 7 », « 2 dossiers en exploration », « 4 demandes actives ».</li>
+    </ul>
+
+    <h3>5.3 Zone « Vos espaces »</h3>
+    <p>Elle regroupe les <b>cartes d'ensemble</b> des trois espaces et les <b>mini-blocs directs</b> issus des pages Voir, Décider et Accélérer. Un bloc n'est affiché que si le module correspondant est autorisé pour le rôle.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Bloc</th><th>Type</th><th>Module requis</th><th>Contenu principal (exemple)</th></tr></thead>
+        <tbody>
+          <tr><td><code>voir</code></td><td>Voir</td><td>Carte d'ensemble</td><td><span class="tag voir">Voir</span> (Ressources ou Processus)</td><td>381 ressources ; répartition 7 blocs ; sous-accès Processus, Rôles &amp; organigramme, Tâches ; accès Lecture.</td></tr>
+          <tr><td><code>processus</code></td><td>Processus</td><td>Mini-bloc</td><td><span class="tag voir">Voir</span></td><td>64 processus actifs ; cartographiés 64 ; non affectés 9.</td></tr>
+          <tr><td><code>roles</code></td><td>Rôles &amp; organigramme</td><td>Mini-bloc</td><td><span class="tag voir">Voir</span></td><td>42 rôles ; fiches complètes 36 ; à compléter 6.</td></tr>
+          <tr><td><code>outils</code></td><td>Outils</td><td>Mini-bloc</td><td><span class="tag voir">Voir</span></td><td>14 outils ; critiques 5 ; à documenter 3.</td></tr>
+          <tr><td><code>risques</code></td><td>Risques</td><td>Mini-bloc</td><td><span class="tag voir">Voir</span></td><td>22 risques ; critiques 4 ; à réévaluer 7.</td></tr>
+          <tr><td><code>exigences</code></td><td>Exigences</td><td>Mini-bloc</td><td><span class="tag voir">Voir</span></td><td>38 exigences ; couvertes 31 ; non couvertes 7.</td></tr>
+          <tr><td><code>documents</code></td><td>Documents</td><td>Mini-bloc</td><td><span class="tag voir">Voir</span></td><td>73 documents ; valides 61 ; à réviser 12.</td></tr>
+          <tr><td><code>decider</code></td><td>Décider</td><td>Carte d'ensemble</td><td><span class="tag decider">Décider</span> (Demandes)</td><td>4 demandes actives ; pipeline Instruction 2 / Exploration 1 / Engagement 1 ; 1 à arbitrer ; délai moyen 12 j ; accès Complet.</td></tr>
+          <tr><td><code>comite-instruction</code></td><td>Comité d'instruction</td><td>Mini-bloc</td><td><span class="tag decider">Décider</span></td><td>2 dossiers à l'ordre du jour ; prochaine séance 26 déc.</td></tr>
+          <tr><td><code>comite-engagement</code></td><td>Comité d'engagement</td><td>Mini-bloc</td><td><span class="tag decider">Décider</span></td><td>1 décision attendue ; à arbitrer 1 ; prochaine séance 8 janv.</td></tr>
+          <tr><td><code>accelerer</code></td><td>Accélérer</td><td>Carte d'ensemble</td><td><span class="tag accelerer">Accélérer</span> (Projets)</td><td>3 projets actifs ; anneau 36 % ; portefeuille En cours 2 / Planifié 1 / À surveiller 1 ; sous-accès Projets, Change, Échéance proche ; accès Complet.</td></tr>
+          <tr><td><code>projets</code></td><td>Projets</td><td>Mini-bloc</td><td><span class="tag accelerer">Accélérer</span></td><td>3 projets actifs ; en cours 2 ; planifiés 1 ; à surveiller 1.</td></tr>
+          <tr><td><code>change</code></td><td>Change</td><td>Mini-bloc</td><td><span class="tag accelerer">Accélérer</span></td><td>1 projet ouvert à Change ; key user 1 ; collaborateur 0.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>L'ordre du tableau ci-dessus est indicatif ; l'ordre par défaut de la maquette est : Voir, Processus, Décider, Comité d'engagement, Accélérer, Projets, puis les blocs non sélectionnés.</p>
+
+    <figure>
+      <img src="captures/03-accueil-blocs-espaces.png" alt="Zone Vos espaces : cartes d'ensemble Voir, Décider, Accélérer et mini-blocs Processus, Comité d'engagement, Projets.">
+      <figcaption><b>Figure 2 — Zone « Vos espaces » (6 blocs sélectionnés par défaut).</b> Les cartes d'ensemble gardent un visuel propre (répartition, pipeline, portefeuille + anneau) ; les mini-blocs sont compacts et alignés en haut de leur rangée (icône, titre, sous-titre, compteur, 2–3 lignes, pastille d'accès Lecture/Complet, lien « Ouvrir »). Le compteur « 6 espaces » et les interrupteurs « Droits (démo) » sont des éléments de démonstration.</figcaption>
+    </figure>
+
+    <h4>Comportements de mise en page</h4>
+    <ul>
+      <li><b>Grille adaptative</b> : les cartes visibles se répartissent automatiquement sur la largeur (3 colonnes sur grand écran ; 2 ou 1 sur écran plus étroit).</li>
+      <li><b>Un seul espace visible</b> : la carte d'ensemble occupe toute la largeur et passe en deux colonnes (présentation à gauche, détail à droite). Les mini-blocs restent compacts et prennent la largeur disponible.</li>
+      <li><b>Deux espaces visibles</b> : les cartes se partagent la largeur en deux colonnes égales.</li>
+      <li><b>Alignement</b> : les cartes d'ensemble d'une même rangée ont la même hauteur (bouton d'ouverture aligné en bas) ; les mini-blocs ne s'étirent pas en hauteur et restent alignés en haut de la rangée.</li>
+      <li><b>Droits</b> : en retirant un module (Voir, Décider ou Accélérer), tous les blocs rattachés à ce module sont masqués instantanément.</li>
+      <li><b>Aucun espace visible</b> : message « Aucun espace à afficher pour le moment. Vérifiez vos droits ou activez un espace depuis « Personnaliser » ».</li>
+    </ul>
+
+    <div class="fig-grid">
+      <figure>
+        <img src="captures/04-accueil-carte-unique.png" alt="Carte Voir seule, sur toute la largeur, en deux colonnes.">
+        <figcaption><b>Figure 3 — Un seul espace visible.</b> La carte « Voir » occupe toute la largeur et passe en deux colonnes (présentation à gauche, répartition et sous-accès à droite).</figcaption>
+      </figure>
+      <figure>
+        <img src="captures/05-accueil-espaces-seuls.png" alt="Accueil avec uniquement la zone Vos espaces et un seul espace.">
+        <figcaption><b>Figure 4 — Zone « À faire maintenant » masquée.</b> Si les trois blocs de travail sont décochés, la zone disparaît et la zone « Vos espaces » remonte. Ici la carte unique occupe la largeur.</figcaption>
+      </figure>
+    </div>
+
+    <h3>5.4 « Personnaliser ma page » (côté utilisateur)</h3>
+    <p>Le bouton <b>Personnaliser</b> est placé dans la barre d'application, à gauche du nom de l'entreprise. Il ouvre un panneau fixe en haut à droite de la page (position <code>fixed</code>, 340 px de large, hauteur maximale <code>min(740px, 100vh − 90px)</code> avec défilement interne).</p>
+
+    <div class="fig-grid">
+      <figure>
+        <img src="captures/02-accueil-personnaliser.png" alt="Panneau Personnaliser ma page ouvert : indicateurs du bandeau, blocs À faire maintenant, début des blocs Vos espaces.">
+        <figcaption><b>Figure 5 — Panneau « Personnaliser ma page » (haut).</b> Indicateurs du bandeau (7 disponibles, 4 sélectionnés), puis blocs « À faire maintenant » et « Vos espaces » avec cases à cocher, compteurs et poignées de glisser-déposer.</figcaption>
+      </figure>
+      <figure>
+        <img src="captures/02b-accueil-personnaliser-bas.png" alt="Bas du panneau Personnaliser : suite des blocs Vos espaces, règle, démo rendre un bloc vide, lien Gérer les écrans, boutons Réinitialiser et Terminé.">
+        <figcaption><b>Figure 6 — Panneau « Personnaliser ma page » (bas).</b> Règle de masquage, démonstration « rendre un bloc vide », lien « Gérer les écrans d'accueil (Paramètres) » (rôles autorisés), boutons Réinitialiser / Terminé.</figcaption>
+      </figure>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>Résultat attendu</th></tr></thead>
+        <tbody>
+          <tr><td>Ouvrir / fermer le panneau</td><td>Clic sur « Personnaliser » (bascule) ; fermeture par clic en dehors du panneau, touche <code>Échap</code> ou bouton « Terminé ». L'attribut <code>aria-expanded</code> du bouton suit l'état.</td></tr>
+          <tr><td>Cocher / décocher un indicateur</td><td>La tuile correspondante apparaît ou disparaît du bandeau. Refus si le total passerait sous 2 ou au-dessus de 5 : la case revient à son état précédent et le message « Choisissez entre 2 et 5 indicateurs » s'affiche 1,6 s. Le compteur « N sélectionnés (2 à 5) » se met à jour.</td></tr>
+          <tr><td>Cocher / décocher un bloc</td><td>Le bloc apparaît ou disparaît dans sa zone ; le compteur du bloc dans la liste affiche « vide » s'il est simulé vide ; la mise en page se réorganise (panneau principal, largeur, alignement).</td></tr>
+          <tr><td>Réordonner un indicateur</td><td>Glisser la poignée à points (6 points) depuis la liste des indicateurs ; l'ordre du bandeau bleu est mis à jour immédiatement.</td></tr>
+          <tr><td>Réordonner un bloc dans la liste</td><td>Glisser la poignée depuis la liste « À faire maintenant » ou « Vos espaces » ; l'ordre du bloc dans sa zone est mis à jour immédiatement (sans sortir de la zone).</td></tr>
+          <tr><td>Réordonner depuis l'accueil</td><td>Glisser la poignée à points dans l'en-tête d'un panneau ou d'une carte ; le dépôt se fait sur un autre bloc de la même zone ; l'ordre est enregistré et la liste du panneau est resynchronisée.</td></tr>
+          <tr><td>Réinitialiser</td><td>Restaure l'état par défaut : tous les blocs du modèle par défaut, les 4 indicateurs par défaut dans leur ordre, ordres par défaut, blocs vides simulés désactivés. Les interrupteurs « Droits (démo) » ne sont pas modifiés.</td></tr>
+          <tr><td>Persistance</td><td>Les préférences (sélection, ordre des indicateurs, ordre des blocs) sont conservées entre deux ouvertures. Dans la maquette : <code>localStorage</code>, clé <code>valio-accueil-v6</code>. En production : préférence utilisateur persistée côté serveur (voir §8).</td></tr>
+          <tr><td>Lien vers les paramètres</td><td>« Gérer les écrans d'accueil (Paramètres) » ouvre l'écran de paramétrage ; en production, ce lien n'est affiché que pour les rôles autorisés à gérer les écrans.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.5 Replier / déplier</h3>
+    <ul>
+      <li>Chaque bloc (panneau de travail, carte d'espace, mini-bloc) possède un chevron dans son en-tête ; cliquer dessus replie ou déplie le bloc.</li>
+      <li>État replié : seul l'en-tête reste visible (icône, titre, résumé, compteur, lien « Tout voir » le cas échéant, poignée, chevron, flèche d'ouverture). Le contenu et le bouton d'ouverture sont masqués.</li>
+      <li>Résumés de l'état replié : panneau tâches « 6 affichées sur 7 » ; contributions « 2 dossiers en exploration » ; demandes « 4 demandes actives » ; Voir « 381 ressources · 7 blocs » ; Décider « 4 demandes actives · 1 à arbitrer » ; Accélérer « 3 projets actifs · 36 % » ; mini-blocs : « 64 processus », « 2 dossiers », etc.</li>
+      <li>Un panneau principal replié reste compact (il ne s'étire pas sur la hauteur des panneaux secondaires). Une carte d'espace repliée ne s'étire pas non plus.</li>
+      <li>Accessibilité : <code>aria-expanded</code> sur le bouton, <code>aria-label</code> « Replier … » / « Déplier … ».</li>
+    </ul>
+  </section>
+
+  <!-- 6 -->
+  <section class="sec" id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Paramètres &gt; Écrans d'accueil</h2></div>
+    <p class="sec-sub">Référence : maquette <code>maquette-ecrans-parametres.html</code>. Écran réservé aux rôles autorisés à gérer les écrans d'accueil.</p>
+
+    <figure class="tall">
+      <img src="captures/06-parametres-complet.png" alt="Écran Paramètres Écrans d'accueil : liste des modèles, éditeur du modèle sélectionné, rôles et permission.">
+      <figcaption><b>Figure 7 — Écran « Écrans d'accueil » complet.</b> Trois blocs : « Modèles d'écran » (liste à gauche + éditeur à droite), « Rôles » (affectation d'un modèle par rôle) et la permission « Autoriser d'autres rôles à gérer les écrans d'accueil ».</figcaption>
+    </figure>
+
+    <h3>6.1 Accès et permissions</h3>
+    <ul>
+      <li><b>Accès par défaut</b> : administrateur du tenant (et rôles plateforme habilités).</li>
+      <li><b>Permission déléguée</b> : l'option « Autoriser d'autres rôles à gérer les écrans d'accueil » permet de choisir, dans Paramètres &gt; Rôles, les rôles autorisés à accéder à cet écran et à gérer les modèles. Désactivée, seuls les administrateurs gèrent les modèles.</li>
+      <li>L'accès est contrôlé côté serveur : un rôle non autorisé ne peut ni ouvrir l'écran ni appeler les actions de mise à jour.</li>
+    </ul>
+
+    <h3>6.2 Liste des modèles</h3>
+    <ul>
+      <li>Chaque modèle affiche : nom, description courte, badge d'utilisation (« N rôle(s) » ou « Non affecté »), nombre d'indicateurs (« N KPI ») et nombre total de blocs sélectionnés (« N blocs »).</li>
+      <li>Le modèle sélectionné est mis en évidence ; un clic charge le modèle dans l'éditeur.</li>
+      <li><b>Nouveau modèle</b> : crée une copie du modèle actif (« [Nom] (copie) »), la sélectionne, et la rend disponible dans les sélecteurs de rôles. Le nouveau modèle n'est affecté à aucun rôle tant qu'aucun rôle ne le choisit.</li>
+      <li>La liste des modèles de la maquette : Standard collaborateur, Pilotage animateur, Flux &amp; comités, Pilotage administration.</li>
+    </ul>
+
+    <h3>6.3 Éditeur de modèle</h3>
+    <figure>
+      <img src="captures/07-parametres-editeur.png" alt="Éditeur du modèle : nom, description, utilisé par, indicateurs, blocs À faire maintenant, blocs Vos espaces, bouton Enregistrer.">
+      <figcaption><b>Figure 8 — Éditeur du modèle actif.</b> Champs nom et description ; rôles utilisateurs ; indicateurs (2 à 5) ; blocs par zone ; bouton « Enregistrer le modèle ».</figcaption>
+    </figure>
+    <ul>
+      <li><b>Nom du modèle</b> (obligatoire) et <b>description</b> : modifiables ; la liste des modèles et l'en-tête de l'éditeur se mettent à jour à la saisie.</li>
+      <li><b>Utilisé par</b> : liste des rôles affectés à ce modèle (chips).</li>
+      <li><b>Indicateurs du bandeau</b> : les 7 indicateurs du catalogue, cases à cocher + poignée pour l'ordre. Compteur « N sélectionnés (2 à 5) ». Refus sous 2 ou au-dessus de 5 (case remise, message 1,6 s).</li>
+      <li><b>Blocs — À faire maintenant (zone 1)</b> : les 3 blocs de travail, cases à cocher, ordre par glisser-déposer.</li>
+      <li><b>Blocs — Vos espaces (zone 2)</b> : les 13 blocs d'espaces, cases à cocher, ordre par glisser-déposer. L'ordre défini est celui appliqué aux utilisateurs du rôle.</li>
+      <li><b>Enregistrer le modèle</b> : enregistre le modèle et applique la mise à jour aux utilisateurs des rôles affectés (leur personnalisation est remplacée par le nouveau modèle). Message de confirmation affiché.</li>
+      <li>Un indicateur ou un bloc non autorisé pour un rôle reste masqué à l'affichage, même s'il est coché dans le modèle du rôle.</li>
+    </ul>
+
+    <h3>6.4 Rôles — affectation</h3>
+    <figure>
+      <img src="captures/08-parametres-roles.png" alt="Liste des rôles avec un sélecteur de modèle par rôle.">
+      <figcaption><b>Figure 9 — Affectation des rôles.</b> Une ligne par rôle (nom, description), un sélecteur de modèle unique, badge « 1 écran ».</figcaption>
+    </figure>
+    <ul>
+      <li><b>Un seul modèle par rôle</b> : chaque rôle dispose d'un unique sélecteur ; plusieurs rôles peuvent pointer vers le même modèle.</li>
+      <li>Changer le modèle d'un rôle met à jour l'affectation immédiatement : les utilisateurs du rôle reçoivent le nouvel écran.</li>
+      <li>Un rôle sans modèle affecté reçoit l'écran par défaut (voir §10, point à préciser).</li>
+    </ul>
+
+    <h3>6.5 Permission de gestion</h3>
+    <figure>
+      <img src="captures/09-parametres-permission.png" alt="Carte Autoriser d'autres rôles à gérer les écrans d'accueil avec un interrupteur.">
+      <figcaption><b>Figure 10 — Permission « Autoriser d'autres rôles à gérer les écrans d'accueil ».</b> Interrupteur à droite ; le détail des rôles autorisés se règle dans Paramètres &gt; Rôles.</figcaption>
+    </figure>
+    <ul>
+      <li>Interrupteur actif : des rôles supplémentaires peuvent être autorisés à gérer les écrans d'accueil (sélection dans Paramètres &gt; Rôles).</li>
+      <li>Interrupteur inactif : seuls les administrateurs gèrent les modèles ; les autres rôles n'ont pas accès à l'écran.</li>
+    </ul>
+
+    <h3>6.6 Règles de gestion — récapitulatif</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Règle</th><th>Comportement</th></tr></thead>
+        <tbody>
+          <tr><td>Un seul modèle par rôle</td><td>Le sélecteur de rôle est unique ; pas de cumul de modèles.</td></tr>
+          <tr><td>Modification d'un modèle</td><td>À l'enregistrement, tous les utilisateurs des rôles affectés reçoivent le nouvel écran ; leur personnalisation est remplacée.</td></tr>
+          <tr><td>Changement de modèle d'un rôle</td><td>Même effet : les utilisateurs reçoivent l'écran du nouveau modèle.</td></tr>
+          <tr><td>Changement de rôle d'un utilisateur</td><td>L'utilisateur reçoit l'écran du modèle de son nouveau rôle.</td></tr>
+          <tr><td>Personnalisation utilisateur</td><td>Libre (sélection et ordre) dans les limites 2–5 indicateurs, blocs autorisés et blocs non vides ; remplacée dès que le modèle du rôle change.</td></tr>
+          <tr><td>Droits</td><td>Prioritaires sur tout : un bloc ou un indicateur non autorisé n'est jamais affiché.</td></tr>
+          <tr><td>Bloc vide</td><td>Masqué automatiquement (données vides ou droit retiré).</td></tr>
+          <tr><td>Zone vide</td><td>Masquée (en-tête compris) ; message dédié pour « Vos espaces ».</td></tr>
+          <tr><td>Ordre</td><td>Par zone uniquement ; pas de déplacement entre les deux zones.</td></tr>
+          <tr><td>Bouton « Nouvelle demande »</td><td>Visible uniquement si l'utilisateur a le droit de déposer une demande.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="sec" id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Critères d'acceptation</h2></div>
+    <p class="sec-sub">Chaque ligne est un scénario vérifiable en recette. Les identifiants servent de référence pour les tests et les échanges.</p>
+
+    <h3>Accueil et personnalisation utilisateur</h3>
+    <ul class="checklist">
+      <li><span class="id">ACC-01</span><span>Le bandeau affiche entre 2 et 5 indicateurs selon la sélection ; chaque tuile est cliquable et mène au bloc ou à la page cible.</span></li>
+      <li><span class="id">ACC-02</span><span>Avec 2, 3, 4 ou 5 indicateurs sélectionnés, les tuiles occupent toute la largeur du bandeau (respectivement 50 %, 33 %, 25 %, 20 % chacun).</span></li>
+      <li><span class="id">ACC-03</span><span>Tenter de décocher un 2ᵉ indicateur ou d'en cocher un 6ᵉ est refusé, avec message temporaire ; la sélection reste valide.</span></li>
+      <li><span class="id">ACC-04</span><span>L'ordre des indicateurs défini dans « Personnaliser » est appliqué au bandeau et conservé au rechargement.</span></li>
+      <li><span class="id">ACC-05</span><span>Dans la zone « À faire maintenant », un seul bloc visible occupe toute la largeur ; deux blocs sont côte à côte ; avec trois blocs, le premier de l'ordre est le panneau principal et les deux autres sont empilés à droite.</span></li>
+      <li><span class="id">ACC-06</span><span>Si les trois blocs de travail sont masqués, la zone « À faire maintenant » et son en-tête disparaissent ; la zone « Vos espaces » remonte.</span></li>
+      <li><span class="id">ACC-07</span><span>Dans « Vos espaces », les blocs visibles se répartissent sur la largeur ; une seule carte d'ensemble visible passe en deux colonnes et occupe toute la largeur ; les cartes d'ensemble d'une même rangée ont la même hauteur, bouton d'ouverture aligné en bas ; les mini-blocs ne s'étirent pas.</span></li>
+      <li><span class="id">ACC-08</span><span>Si le module Voir est retiré au rôle, Voir et tous les mini-blocs Voir (Processus, Rôles &amp; organigramme, Outils, Risques, Exigences, Documents) sont masqués ; idem pour Décider et Accélérer.</span></li>
+      <li><span class="id">ACC-09</span><span>Un bloc sans donnée (tâche, contribution, demande, projet, etc. vide) est masqué, qu'il soit coché ou non.</span></li>
+      <li><span class="id">ACC-10</span><span>Le glisser-déposer par la poignée à points réordonne les blocs dans une zone (depuis l'accueil et depuis le panneau « Personnaliser ») ; l'ordre est conservé au rechargement ; un bloc ne peut pas changer de zone.</span></li>
+      <li><span class="id">ACC-11</span><span>Chaque bloc (panneau, carte, mini-bloc) se replie et se déplie via son chevron ; replié, il conserve son en-tête et son résumé, masque son contenu et ne s'étire pas.</span></li>
+      <li><span class="id">ACC-12</span><span>Le panneau « Personnaliser » se ferme par clic extérieur, touche Échap ou « Terminé » ; « Réinitialiser » restaure la sélection et les ordres par défaut.</span></li>
+      <li><span class="id">ACC-13</span><span>Le bouton « Nouvelle demande » n'apparaît que si l'utilisateur a le droit de créer une demande.</span></li>
+    </ul>
+
+    <h3>Paramètres &gt; Écrans d'accueil</h3>
+    <ul class="checklist">
+      <li><span class="id">PAR-01</span><span>La liste des modèles affiche nom, description, nombre de rôles affectés, nombre d'indicateurs et nombre de blocs ; cliquer un modèle le charge dans l'éditeur.</span></li>
+      <li><span class="id">PAR-02</span><span>« Nouveau modèle » crée une copie du modèle actif, la sélectionne et l'ajoute aux sélecteurs de rôles ; elle n'est affectée à aucun rôle.</span></li>
+      <li><span class="id">PAR-03</span><span>Dans l'éditeur, la contrainte 2 à 5 indicateurs s'applique comme sur l'accueil (refus + message).</span></li>
+      <li><span class="id">PAR-04</span><span>Les blocs des deux zones et les indicateurs se réordonnent par glisser-déposer ; leur sélection se fait par cases à cocher ; le nombre de KPI/blocs affiché dans la liste des modèles se met à jour.</span></li>
+      <li><span class="id">PAR-05</span><span>« Enregistrer le modèle » confirme l'enregistrement ; les utilisateurs des rôles affectés reçoivent le nouvel écran (leur personnalisation est remplacée).</span></li>
+      <li><span class="id">PAR-06</span><span>Chaque rôle possède un seul sélecteur de modèle ; changer le modèle d'un rôle met à jour les badges d'utilisation (« N rôles ») et l'affichage « Utilisé par ».</span></li>
+      <li><span class="id">PAR-07</span><span>L'interrupteur « Autoriser d'autres rôles à gérer les écrans d'accueil » est enregistré ; désactivé, seuls les administrateurs accèdent à l'écran et aux actions.</span></li>
+      <li><span class="id">PAR-08</span><span>Un rôle non autorisé ne peut ni ouvrir l'écran Paramètres ni appeler les actions serveur correspondantes.</span></li>
+    </ul>
+  </section>
+
+  <!-- 8 -->
+  <section class="sec" id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Notes d'implémentation (proposition)</h2></div>
+    <p class="sec-sub">Section non normative : pistes pour structurer le développement. Les choix techniques restent à valider par l'équipe.</p>
+    <div class="card">
+      <h3 style="margin-top:0">Catalogue central de blocs</h3>
+      <p>Définir un catalogue unique (côté serveur et client) décrivant chaque bloc : <code>id</code>, <code>title</code>, <code>zone</code> (<code>work</code> | <code>spaces</code>), <code>module</code> requis, <code>kind</code> (<code>panel</code> | <code>space_overview</code> | <code>mini</code>), requête de données, rendu. Un seul composant d'accueil consomme ce catalogue ; un bloc personnalisé ou un modèle ne stocke que des identifiants et un ordre, jamais de code HTML.</p>
+      <h4>Structure de configuration proposée</h4>
+      <pre style="margin:0 0 10px; padding:12px 14px; background:#0a2540; color:#dbe7f3; border-radius:10px; font-size:11.5px; overflow-x:auto;"><code>{
+  "kpiIds": ["taches", "retard", "contributions", "demandes"],
+  "kpiOrder": ["taches", "retard", "contributions", "demandes", "comite", "projets", "risques"],
+  "zones": {
+    "work":   { "order": ["taches", "contributions", "demandes"], "visible": ["taches", "contributions", "demandes"] },
+    "spaces": { "order": ["voir", "processus", "decider", "comite-engagement", "accelerer", "projets", "…"],
+                "visible": ["voir", "processus", "decider", "comite-engagement", "accelerer", "projets"] }
+  }
+}</code></pre>
+      <h4>Persistance et API</h4>
+      <ul>
+        <li><b>Modèle de rôle</b> (tenant) : nom, description, configuration ci-dessus, version. Table distincte ou JSON validé.</li>
+        <li><b>Affectation</b> : un rôle → un modèle (clé unique côté rôle).</li>
+        <li><b>Préférence utilisateur</b> : même structure, stockée par utilisateur (et tenant). Invalide / supprimée quand le modèle du rôle change ou quand le rôle de l'utilisateur change, afin d'appliquer la règle « reçoit le nouveau modèle ».</li>
+        <li>API indicative : <code>GET /api/accueil/config</code> (modèle du rôle + personnalisation utilisateur + données des blocs filtrées par droits), <code>PUT /api/accueil/preferences</code> (personnalisation), <code>GET/POST/PUT /api/parametres/ecrans-accueil/models</code>, <code>PUT /api/parametres/ecrans-accueil/roles</code>, <code>PUT /api/parametres/ecrans-accueil/access</code>.</li>
+        <li>Configurer les réglages sous <code>withTenant</code> ; vérifier les droits et la permission déléguée côté serveur à chaque appel.</li>
+        <li>Filtrer les blocs non autorisés côté serveur (ne pas compter sur le masquage client) ; exposer un état « vide » par bloc pour que le client masque proprement.</li>
+      </ul>
+      <h4>Accessibilité et ergonomie</h4>
+      <ul>
+        <li>Boutons de repli : <code>aria-expanded</code> + <code>aria-label</code> explicite ; poignées : libellé « Réordonner … ».</li>
+        <li>Prévoir une alternative clavier au glisser-déposer (boutons Monter / Descendre sur les lignes, ou déplacement avec flèches) : non représentée dans les maquettes, recommandée pour l'accessibilité.</li>
+        <li>Conserver les états vides existants des panneaux (aucune tâche, aucune contribution, aucune demande) ; la règle de masquage s'applique au niveau du bloc.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="sec" id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Maquettes, captures et liens</h2></div>
+    <div class="card">
+      <p><b>Maquettes cliquables en ligne</b> (à ouvrir sur ordinateur pour le glisser-déposer) :</p>
+      <div class="link-list">
+        <a href="maquette-accueil.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Maquette — Accueil personnalisable<small>maquette-accueil.html</small></a>
+        <a href="maquette-ecrans-parametres.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/></svg>Maquette — Paramètres &gt; Écrans d'accueil<small>maquette-ecrans-parametres.html</small></a>
+        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Page d'accueil des livrables<small>index.html</small></a>
+      </div>
+      <p><b>Captures d'écran</b> (dossier <code>captures/</code>, 1440 px de large) :</p>
+      <ul>
+        <li><code>01-accueil-complet.png</code> — accueil par défaut, pleine page (Figure 1)</li>
+        <li><code>02-accueil-personnaliser.png</code> — panneau Personnaliser, haut (Figure 5)</li>
+        <li><code>02b-accueil-personnaliser-bas.png</code> — panneau Personnaliser, bas (Figure 6)</li>
+        <li><code>03-accueil-blocs-espaces.png</code> — zone Vos espaces (Figure 2)</li>
+        <li><code>04-accueil-carte-unique.png</code> — un seul espace visible (Figure 3)</li>
+        <li><code>05-accueil-espaces-seuls.png</code> — zone de travail masquée (Figure 4)</li>
+        <li><code>06-parametres-complet.png</code> — écran Paramètres complet (Figure 7)</li>
+        <li><code>07-parametres-editeur.png</code> — éditeur de modèle (Figure 8)</li>
+        <li><code>08-parametres-roles.png</code> — affectation des rôles (Figure 9)</li>
+        <li><code>09-parametres-permission.png</code> — permission de gestion (Figure 10)</li>
+      </ul>
+      <p>Remarque : les maquettes utilisent des données fictives. Les captures de la maquette contiennent les éléments de démonstration (« Droits (démo) », « rendre un bloc vide ») qui ne font pas partie du produit cible.</p>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="sec" id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Points à préciser</h2></div>
+    <div class="callout warn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <span>Ces points n'ont pas été tranchés dans les échanges ; la maquette retient une hypothèse simple. À valider avant développement.</span>
+    </div>
+    <ul>
+      <li><b>Modèle d'un rôle sans modèle affecté</b> : hypothèse retenue — appliquer un modèle par défaut (par exemple « Standard collaborateur »).</li>
+      <li><b>Suppression d'un modèle affecté</b> : hypothèse — suppression interdite tant qu'un rôle l'utilise, ou réaffectation préalable obligatoire.</li>
+      <li><b>Changement de rôle d'un utilisateur</b> : hypothèse — sa personnalisation est remplacée par l'écran du nouveau rôle.</li>
+      <li><b>Portée des préférences utilisateur</b> : par utilisateur et par tenant (hypothèse).</li>
+      <li><b>Export / impression</b> : non traité dans la maquette ; la spécification est imprimable en PDF depuis le navigateur.</li>
+    </ul>
+  </section>
+
+  <p class="foot">
+    <span>Val·io — Spécification fonctionnelle « Accueil personnalisable » · Version 1.0 · 23 décembre 2026</span>
+    <span>Maquettes et captures : dossier <code>docs/maquettes/accueil/</code> et <code>docs/specs/accueil/captures/</code></span>
+  </p>
+</main>
+
+</body>
+</html>
